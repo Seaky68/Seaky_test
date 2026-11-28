@@ -1,0 +1,108 @@
+"""Transforme le script + le minutage de la voix en plan d'animation pour Remotion."""
+import re
+import unicodedata
+
+FPS = 30
+DECORS = {"bureau", "open_space", "reunion", "rue", "agence", "appartement", "serveurs", "formation", "magasin", "hopital", "usine", "chantier", "plage"}
+HUMEURS = {"content", "neutre", "triste", "surpris", "inquiet", "fier"}
+ACTIONS = {"idle", "marche", "saute", "tape", "celebre", "choque", "reflechit", "assis_triste"}
+ROBOTS = {"aucun", "aide", "menace", "remplace"}
+
+
+def _n(m: str) -> str:
+    m = unicodedata.normalize("NFD", (m or "").lower())
+    return re.sub(r"[^a-z0-9]", "", "".join(c for c in m if unicodedata.category(c) != "Mn"))
+
+
+def texte_complet(script: dict) -> str:
+    return " ".join(" ".join(s["texte"].split()) for s in script["scenes"])
+
+
+def _mots_affiches(mots: list, fr) -> list:
+    """Sous-titres : colle la ponctuation isolée (« ? », « ! », « : ») au mot précédent."""
+    res = []
+    for m in mots:
+        if res and not re.search(r"[0-9A-Za-zÀ-ÿ]", m["t"]):
+            res[-1]["t"] += m["t"]
+            continue
+        res.append({"t": m["t"], "debut": fr(m["debut"]), "fin": fr(m["fin"])})
+    return res
+
+
+def construire(script: dict, mots: list, audio: str | None):
+    """Renvoie (plan, evenements_sonores, duree_secondes)."""
+    fr = lambda s: int(round(s * FPS))  # noqa: E731
+    scenes, evts = [], []
+    i = 0
+    bornes = []
+    for sc in script["scenes"]:
+        nb = len(sc["texte"].split())
+        bornes.append((i, i + nb))
+        i += nb
+    fin_voix = mots[-1]["fin"] if mots else 3
+    duree = fin_voix + 1.6
+    for k, (sc, (a, b)) in enumerate(zip(script["scenes"], bornes)):
+        debut = 0 if k == 0 else mots[a]["debut"] - 0.08
+        fin = duree if k == len(bornes) - 1 else mots[b]["debut"] - 0.08
+        sm = mots[a:b]
+
+        def quand(mot: str | None, part: float = 0.3) -> float:
+            cible = _n(mot)
+            if cible:
+                for m in sm:
+                    if _n(m["t"]).startswith(cible) or cible.startswith(_n(m["t"])) and len(_n(m["t"])) > 3:
+                        return m["debut"]
+            return debut + (fin - debut) * part
+
+        annee = sc.get("annee")
+        badge = None
+        if annee:
+            badge = f"{annee} · PROJECTION" if sc.get("projection") else str(annee)
+        s = {
+            "debut": fr(debut), "fin": fr(fin),
+            "decor": sc.get("decor") if sc.get("decor") in DECORS else "bureau",
+            "nuit": bool(sc.get("nuit")),
+            "humeur": sc.get("humeur") if sc.get("humeur") in HUMEURS else "neutre",
+            "action": sc.get("action") if sc.get("action") in ACTIONS else "idle",
+            "robot": sc.get("robot") if sc.get("robot") in ROBOTS else "aucun",
+            "collegues": max(0, min(3, int(sc.get("collegues") or 0))),
+            "confettis": bool(sc.get("confettis")),
+        }
+        if sc.get("age") is not None:
+            s["age"] = int(sc["age"])
+        if badge:
+            s["badge"] = badge
+        for cle in ("tableau", "etiquette"):
+            if sc.get(cle):
+                s[cle] = str(sc[cle]).upper()[:26]
+        if sc.get("carte"):
+            c = dict(sc["carte"])
+            t = quand(c.pop("mot", None))
+            c["debut"] = fr(t)
+            c.setdefault("valeur", "")
+            s["carte"] = c
+            evts.append((t, "carte"))
+        if sc.get("succes"):
+            t = quand(sc["succes"].get("mot"), 0.25)
+            s["succes"] = {"titre": sc["succes"]["titre"].upper(), "debut": fr(t), "echec": bool(sc["succes"].get("echec"))}
+            evts.append((t, "echec" if s["succes"]["echec"] else "succes"))
+        if sc.get("bulle"):
+            t = quand(sc["bulle"].get("mot"), 0.4)
+            s["bulle"] = {"texte": sc["bulle"]["texte"].upper(), "debut": fr(t)}
+            evts.append((t, "bulle"))
+        if s["confettis"]:
+            evts.append((debut + 0.05, "fete"))
+        if k > 0:
+            evts.append((max(0, debut - 0.12), "coupe"))
+        scenes.append(s)
+    plan = {
+        "total": fr(duree),
+        "audio": audio,
+        "perso": script.get("perso") or {},
+        "scenes": scenes,
+        "mots": _mots_affiches(mots, fr),
+    }
+    p = plan["perso"]
+    p.setdefault("peau", "#c68642"); p.setdefault("cheveux", "#2b1d14"); p.setdefault("haut", "#3a86ff")
+    p.setdefault("bas", "#2d3142"); p.setdefault("coiffure", "court"); p.setdefault("tenue", "chemise")
+    return plan, evts, duree

@@ -1,0 +1,41 @@
+# Un métier par ligne. Quand la liste est épuisée, Claude en propose de nouveaux.
+Comptable
+Caissier
+Secrétaire
+Développeur web
+Traducteur
+Chauffeur routier
+Infirmier
+Plombier
+Professeur des écoles
+Graphiste
+Conseiller bancaire
+Agent immobilier
+Journaliste
+Téléconseiller
+Avocat
+Électricien
+Aide-soignant
+Community manager
+Assistant RH
+Commercial
+Médecin généraliste
+Pharmacien
+Agent d'accueil
+Rédacteur web
+Architecte
+Boulanger
+Coiffeur
+Mécanicien automobile
+Préparateur de commandes
+Agent de sécurité
+Serveur
+Photographe
+Comédien de doublage
+Data analyst
+Gestionnaire de paie
+Assureur
+Technicien de maintenance
+Livreur
+Vendeur en magasin
+Monteur vidéo

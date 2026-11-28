@@ -1,0 +1,23 @@
+{
+  "metier": "Comptable",
+  "titre": "Comptable face à l'IA",
+  "legende": "Tu es comptable : voilà ta carrière face à l'IA, de 2025 à 2035. Ton métier tient jusqu'où ?",
+  "hashtags": ["#ia", "#comptable", "#metier", "#emploi", "#intelligenceartificielle", "#pourtoi"],
+  "perso": {"peau": "#e0ac69", "cheveux": "#2b1d14", "haut": "#3a86ff", "bas": "#2d3142", "coiffure": "court", "tenue": "chemise", "lunettes": true, "barbe": false},
+  "scenes": [
+    {"texte": "Tu es comptable. Voilà ce que l'IA va faire à ta carrière.", "decor": "bureau", "age": 25, "annee": 2025, "projection": false, "humeur": "content", "action": "tape", "robot": "aucun", "collegues": 0, "tableau": "BILAN 2025", "etiquette": "MÉTIER : COMPTABLE"},
+    {"texte": "Tes journées ? Saisir des factures, pointer des relevés, relancer des clients.", "decor": "open_space", "age": 25, "annee": 2025, "projection": false, "humeur": "neutre", "action": "tape", "collegues": 2, "tableau": "CLÔTURE"},
+    {"texte": "Un matin, ton cabinet installe un assistant IA. Il lit les factures à ta place.", "decor": "bureau", "age": 26, "annee": 2026, "projection": false, "humeur": "surpris", "action": "idle", "robot": "aide", "bulle": {"texte": "FACTURE LUE !", "mot": "lit"}},
+    {"texte": "Et tu n'es pas seul. Selon le FMI, soixante pour cent des emplois des pays riches sont exposés à l'IA.", "decor": "reunion", "age": 26, "annee": 2026, "projection": false, "humeur": "inquiet", "action": "reflechit", "collegues": 2, "carte": {"titre": "EMPLOIS EXPOSÉS À L'IA", "valeur": "60 %", "note": "dans les économies avancées (FMI, janvier 2024)", "mot": "soixante"}},
+    {"texte": "Au début, c'est génial. Tu finis à dix-sept heures.", "decor": "rue", "age": 27, "annee": 2027, "projection": true, "humeur": "content", "action": "marche", "succes": {"titre": "FINI À 17 H", "echec": false, "mot": "finis"}},
+    {"texte": "Mais ton patron fait ses calculs. L'OCDE classe vingt-sept pour cent des emplois à fort risque d'automatisation.", "decor": "reunion", "age": 28, "annee": 2028, "projection": true, "humeur": "inquiet", "action": "idle", "collegues": 1, "carte": {"titre": "EMPLOIS À FORT RISQUE", "valeur": "27 %", "note": "professions très automatisables (OCDE, 2023)", "mot": "vingt-sept"}},
+    {"texte": "Ton collègue Karim n'est pas remplacé. Son poste, si.", "decor": "open_space", "age": 28, "annee": 2028, "projection": true, "humeur": "triste", "action": "assis_triste", "robot": "remplace", "succes": {"titre": "POSTE SUPPRIMÉ", "echec": true, "mot": "poste"}},
+    {"texte": "Toi, tu as un choix à faire. Subir, ou apprendre à piloter l'IA.", "decor": "appartement", "nuit": true, "age": 28, "annee": 2028, "projection": true, "humeur": "neutre", "action": "reflechit"},
+    {"texte": "Le soir, tu te formes. Conseil, contrôle de gestion, analyse de données.", "decor": "formation", "age": 29, "annee": 2029, "projection": true, "humeur": "content", "action": "tape", "tableau": "PILOTER L'IA"},
+    {"texte": "D'ici deux mille trente, quatre-vingt-douze millions d'emplois disparaissent dans le monde, mais cent soixante-dix millions sont créés.", "decor": "rue", "age": 30, "annee": 2030, "projection": true, "humeur": "surpris", "action": "idle", "collegues": 3, "carte": {"style": "duel", "titre": "EMPLOIS D'ICI 2030 (MONDE)", "valeur": "", "gauche": {"label": "SUPPRIMÉS", "valeur": "92 M"}, "droite": {"label": "CRÉÉS", "valeur": "170 M"}, "note": "Forum économique mondial, Future of Jobs 2025", "mot": "quatre-vingt-douze"}},
+    {"texte": "Trente ans. L'IA fait la saisie. Toi, tu conseilles les clients.", "decor": "bureau", "age": 30, "annee": 2030, "projection": true, "humeur": "fier", "action": "idle", "robot": "aide", "succes": {"titre": "NOUVEAU RÔLE : CONSEIL", "echec": false, "mot": "conseilles"}},
+    {"texte": "Trente-cinq ans. Ton métier a changé de nom. Les tâches ont disparu. Pas toi.", "decor": "rue", "age": 35, "annee": 2035, "projection": true, "humeur": "fier", "action": "celebre", "confettis": true, "collegues": 2},
+    {"texte": "Et toi, ton métier, il tient jusqu'en deux mille trente-cinq ? Dis-le en commentaire.", "decor": "agence", "age": 35, "annee": 2035, "projection": true, "humeur": "content", "action": "idle", "tableau": "TON MÉTIER ?", "bulle": {"texte": "ET TOI ?", "mot": "toi"}}
+  ],
+  "sources": ["FMI, janvier 2024", "OCDE, Perspectives de l'emploi 2023", "Forum économique mondial, Future of Jobs 2025"]
+}

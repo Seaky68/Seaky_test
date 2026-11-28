@@ -1,0 +1,3 @@
+Déposez ici vos propres musiques (.mp3 ou .wav, libres de droits).
+Si le dossier est vide, une petite musique douce est générée automatiquement.
+Variable MUSIQUE : auto (défaut), generee (toujours la musique générée), aucune.

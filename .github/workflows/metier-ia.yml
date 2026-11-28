@@ -3,6 +3,11 @@ name: Vidéo « Ton métier face à l'IA »
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: "video = fabriquer une vidéo ; test-voix = recevoir plusieurs essais de voix sur Telegram"
+        type: choice
+        options: [video, test-voix]
+        default: video
       metier:
         description: "Forcer un métier (laisser vide = au hasard dans data/sujets.txt)"
         required: false
@@ -46,7 +51,16 @@ jobs:
           MODELE_VOIX: ${{ vars.MODELE_VOIX }}
           MODELE_CLAUDE: ${{ vars.MODELE_CLAUDE }}
           MUSIQUE: ${{ vars.MUSIQUE }}
+          REGLAGE_VOIX: ${{ vars.REGLAGE_VOIX }}
+          VITESSE_VOIX: ${{ vars.VITESSE_VOIX }}
+          VOLUME_MUSIQUE: ${{ vars.VOLUME_MUSIQUE }}
+          VOIX_A_TESTER: ${{ vars.VOIX_A_TESTER }}
         run: |
+          for v in REGLAGE_VOIX VITESSE_VOIX VOLUME_MUSIQUE VOIX_A_TESTER; do if [ -z "${!v}" ]; then unset $v; fi; done
+          if [ "${{ github.event.inputs.mode }}" = "test-voix" ]; then
+            python pipeline/test_voix.py
+            exit 0
+          fi
           if [ -z "$VOIX_ELEVENLABS" ]; then unset VOIX_ELEVENLABS; fi
           if [ -z "$MODELE_VOIX" ]; then unset MODELE_VOIX; fi
           if [ -z "$MODELE_CLAUDE" ]; then unset MODELE_CLAUDE; fi
@@ -64,7 +78,7 @@ jobs:
           path: metier-ia/sortie/
           retention-days: 7
       - name: Enregistrer l'historique
-        if: success()
+        if: success() && github.event.inputs.mode != 'test-voix'
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"

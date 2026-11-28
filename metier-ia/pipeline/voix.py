@@ -72,9 +72,9 @@ def _aligner(texte: str, mesures: list) -> list:
 def elevenlabs(texte: str, sortie: str) -> list:
     voix = os.environ.get("VOIX_ELEVENLABS", "j1qkMM79X5JLC4ZM86vA")
     modele = os.environ.get("MODELE_VOIX", "eleven_multilingual_v2")
-    vitesse = float(os.environ.get("VITESSE_VOIX", "1.08"))
+    vitesse = float(os.environ.get("VITESSE_VOIX", "0.95"))
     corps = {"text": texte, "model_id": modele, "language_code": "fr",
-             "voice_settings": {"stability": 0.38, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": True, "speed": vitesse}}
+             "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": True, "speed": vitesse}}
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{voix}/with-timestamps?output_format=mp3_44100_128"
     entetes = {"xi-api-key": os.environ["ELEVENLABS_API_KEY"], "content-type": "application/json"}
     r = requests.post(url, headers=entetes, json=corps, timeout=300)
@@ -96,7 +96,7 @@ def edge(texte: str, sortie: str) -> list:
     voix = os.environ.get("VOIX_EDGE", "fr-FR-RemyMultilingualNeural")
 
     async def run():
-        com = edge_tts.Communicate(texte, voix, rate="+8%", boundary="WordBoundary")
+        com = edge_tts.Communicate(texte, voix, rate=os.environ.get("VITESSE_EDGE", "-4%"), boundary="WordBoundary")
         mots = []
         with open(sortie, "wb") as fh:
             async for ch in com.stream():

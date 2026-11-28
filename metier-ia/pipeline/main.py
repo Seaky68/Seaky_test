@@ -86,6 +86,11 @@ def main():
     texte = planif.texte_complet(script)
     voix_mp3 = os.path.join(dossier_pub, "voix.mp3")
     mots = voix.generer(texte, voix_mp3)
+    debuts, i = [], 0
+    for sc in script["scenes"]:
+        debuts.append(i)
+        i += len(sc["texte"].split())
+    mots = sons.aerer(voix_mp3, mots, debuts, float(os.environ.get("PAUSE_SCENES", "0.35")))
     print(f"[voix] {len(mots)} mots, {mots[-1]['fin']:.1f} s")
 
     # 3. Plan + sons

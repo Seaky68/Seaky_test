@@ -17,7 +17,7 @@ STYLE DE NARRATION (voix off jeune, rythmée, comme un créateur TikTok)
   (« Et toi, ton métier, il tient jusqu'en 2035 ? »).
 - Reste équilibré et honnête : l'IA automatise surtout des TÂCHES ; certains métiers se transforment plus qu'ils ne disparaissent.
   Ne dis jamais qu'un métier « va disparaître » comme un fait.
-- 13 à 16 scènes, 150 à 190 mots au total (≈ 65 s). Chaque scène = 1 ou 2 phrases courtes (6 à 18 mots).
+- 12 à 15 scènes, 130 à 160 mots au total (≈ 65-70 s avec un débit posé). Chaque scène = 1 ou 2 phrases courtes (5 à 14 mots).
 - Écris les nombres EN CHIFFRES dans les cartes mais EN LETTRES dans le texte lu (« vingt-sept pour cent »), pour que la voix les lise bien.
 
 FAITS ET CHIFFRES (très important, les commentaires repèrent les erreurs)

@@ -103,12 +103,51 @@ def _lire(chemin: str) -> np.ndarray:
     return np.frombuffer(brut, np.int16).astype(np.float32) / 32768
 
 
-def mixer(voix_mp3: str, evenements: list, duree: float, sortie: str, dossier_musique: str = "musique") -> None:
-    """evenements : [(secondes, type)] ; type ∈ SONS."""
-    n = int(SR * duree)
-    piste = np.zeros(n, np.float32)
+def _ecrire(piste: np.ndarray, sortie: str):
+    import wave
+    wav = sortie.rsplit(".", 1)[0] + "_tmp.wav"
+    with wave.open(wav, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((np.clip(piste, -1, 1) * 32767).astype(np.int16).tobytes())
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-b:a", "192k", sortie], check=True)
+    os.remove(wav)
+
+
+def aerer(voix_mp3: str, mots: list, debuts_scenes: list, pause: float) -> list:
+    """Ajoute un silence entre les scènes (respiration) et décale le minutage des mots."""
     v = _lire(voix_mp3)
-    piste[: min(n, len(v))] += v[:n]
+    morceaux, decal, prec = [], 0.0, 0
+    nouveaux = [dict(m) for m in mots]
+    for i in sorted(set(debuts_scenes)):
+        if i <= 0 or i >= len(mots):
+            continue
+        coupe = (mots[i - 1]["fin"] + mots[i]["debut"]) / 2
+        c = int(coupe * SR)
+        morceaux += [v[prec:c], np.zeros(int(pause * SR), np.float32)]
+        prec = c
+        decal += pause
+        for m in nouveaux[i:]:
+            m["debut"] += pause
+            m["fin"] += pause
+    morceaux.append(v[prec:])
+    _ecrire(np.concatenate(morceaux), voix_mp3)
+    return nouveaux
+
+
+def _rms(x):
+    return float(np.sqrt(np.mean(x ** 2))) if len(x) else 0.0
+
+
+def mixer(voix_mp3: str, evenements: list, duree: float, sortie: str, dossier_musique: str = "musique") -> None:
+    """evenements : [(secondes, type)] ; type ∈ SONS. La voix reste toujours devant la musique."""
+    n = int(SR * duree)
+    v = _lire(voix_mp3)[:n]
+    voix = np.zeros(n, np.float32)
+    voix[: len(v)] = v
+    parle = np.abs(voix) > 0.02
+    if parle.any():
+        voix *= 0.16 / max(1e-4, _rms(voix[parle]))  # volume de voix constant d'une vidéo à l'autre
+    piste = voix.copy()
     cache = {}
     for t, typ in evenements:
         if typ not in SONS:
@@ -117,26 +156,26 @@ def mixer(voix_mp3: str, evenements: list, duree: float, sortie: str, dossier_mu
         p = int(t * SR)
         if 0 <= p < n:
             m = min(len(s), n - p)
-            piste[p:p + m] += 0.55 * s[:m]
+            piste[p:p + m] += 0.35 * s[:m]
     choix = os.environ.get("MUSIQUE", "auto")
-    musique = None
     if choix != "aucune":
         fichiers = sorted(glob.glob(os.path.join(dossier_musique, "*.mp3")) + glob.glob(os.path.join(dossier_musique, "*.wav")))
         if fichiers and choix != "generee":
             musique = _lire(random.choice(fichiers))
             if len(musique) < n:
                 musique = np.tile(musique, n // max(1, len(musique)) + 1)
-            musique = musique[:n] * 0.11
+            musique = musique[:n].copy()
         else:
             musique = musique_auto(duree).astype(np.float32)
+        niveau = float(os.environ.get("VOLUME_MUSIQUE", "0.022"))
+        musique *= niveau / max(1e-4, _rms(musique))
+        # « ducking » : la musique baisse automatiquement pendant que la voix parle
+        bloc = int(SR * 0.05)
+        env = np.repeat([np.abs(voix[i:i + bloc]).mean() for i in range(0, n, bloc)], bloc)[:n]
+        lisse = np.convolve(env, np.ones(int(SR * 0.3)) / int(SR * 0.3), mode="same")
+        gain = 1 - 0.55 * np.clip(lisse / 0.03, 0, 1)
         fondu = int(SR * 1.5)
         musique[-fondu:] *= np.linspace(1, 0, fondu)
-        piste += musique
+        piste += musique * gain
     piste /= max(1.0, np.abs(piste).max() / 0.95)
-    wav = sortie.rsplit(".", 1)[0] + "_mix.wav"
-    import wave
-    with wave.open(wav, "wb") as w:
-        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
-        w.writeframes((piste * 32767).astype(np.int16).tobytes())
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-b:a", "192k", sortie], check=True)
-    os.remove(wav)
+    _ecrire(piste, sortie)

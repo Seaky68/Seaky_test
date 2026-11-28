@@ -12,12 +12,14 @@ const usePop = (debut: number, raideur = 190) => {
   return spring({ frame: f - debut, fps, config: { damping: 11, stiffness: raideur, mass: 0.7 } });
 };
 
-export const PastilleAge: React.FC<{ age: number; debut: number; label?: string }> = ({ age, debut, label = 'ÂGE' }) => {
+export const PastilleAge: React.FC<{ age: number; de?: number; debut: number; label?: string }> = ({ age, de, debut, label = 'ÂGE' }) => {
+  const f = useCurrentFrame();
   const s = usePop(debut, 260);
+  const affiche = de !== undefined && de < age ? Math.round(interpolate(f - debut, [0, 14], [de, age], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })) : age;
   return (
     <div style={{ position: 'absolute', left: 56, top: 150, transform: `scale(${0.6 + 0.4 * s})`, transformOrigin: 'left center',
       background: '#fff', border: bordure, borderRadius: 60, padding: '10px 34px', fontFamily: POLICE_TITRE, fontSize: 58, color: C.trait, boxShadow: '0 6px 0 rgba(0,0,0,0.12)' }}>
-      {label} : <span style={{ color: C.bleu }}>{age}</span>
+      {label} : <span style={{ color: C.bleu }}>{affiche}</span>
     </div>
   );
 };

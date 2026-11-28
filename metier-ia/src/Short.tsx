@@ -4,7 +4,8 @@ import { Decor } from './Decors';
 import { Perso } from './Perso';
 import { Robot } from './Robot';
 import { Bulle, Carte, Confettis, Etiquette, PastilleAge, PastilleVerte, SousTitres, Succes } from './Overlays';
-import { H, PIEDS_Y, W } from './theme';
+import { C, H, PIEDS_Y, W } from './theme';
+import { Binaire, Emote } from './Emotes';
 import type { Apparence, Plan, Scene as SceneT } from './types';
 
 // Polices intégrées en base64 : aucun chargement réseau, donc aucun blocage pendant le rendu
@@ -33,47 +34,98 @@ const figurant = (i: number): Apparence => ({
   lunettes: i % 3 === 2,
 });
 
-const Scene: React.FC<{ s: SceneT; perso: Apparence; precedente?: SceneT }> = ({ s, perso, precedente }) => {
-  const f = useCurrentFrame();
+const O = 8; // chevauchement (frames) pour les transitions entre scènes
+
+const Scene: React.FC<{ s: SceneT; perso: Apparence; precedente?: SceneT; index: number }> = ({ s, perso, precedente, index }) => {
+  const brut = useCurrentFrame();
+  const o = index > 0 ? O : 0;
+  const f = brut - o; // frame locale : 0 = début réel de la scène (négatif pendant la transition)
   const dur = s.fin - s.debut;
-  // « punch » à chaque coupe puis léger zoom continu
-  const zoom = interpolate(f, [0, 8], [1.09, 1.0], { extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic) }) + interpolate(f, [8, dur], [0, 0.035], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const rel = (abs: number) => abs - s.debut; // frame absolue -> locale
+
+  // --- Réactions aux moments clés (carte, succès, échec)
+  const tCarte = s.carte ? rel(s.carte.debut) : null;
+  const tSucces = s.succes ? rel(s.succes.debut) : null;
+  const depuis = (t: number | null) => (t === null ? 999 : f - t);
+  const punch = (t: number | null) => { const d = depuis(t); return d >= 0 && d < 14 ? 0.06 * Math.exp(-d / 4) : 0; };
+  const echec = s.succes?.echec;
+  const secousse = echec && depuis(tSucces) >= 0 && depuis(tSucces) < 16 ? 14 * Math.exp(-depuis(tSucces) / 5) : 0;
+  let action = s.action;
+  let humeur = s.humeur;
+  if (tSucces !== null && depuis(tSucces) >= 0 && depuis(tSucces) < 34) {
+    if (echec) { humeur = 'surpris'; action = 'choque'; } else { humeur = 'fier'; action = 'celebre'; }
+  } else if (tCarte !== null && depuis(tCarte) >= 0 && depuis(tCarte) < 22 && (humeur === 'neutre' || humeur === 'inquiet')) {
+    humeur = 'surpris';
+  }
+
+  // --- Caméra : punch à la coupe, lente dérive alternée, punch aux événements
+  const zoom = interpolate(f, [0, 8], [1.08, 1.0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic) })
+    + interpolate(f, [8, dur], [0, 0.05], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+    + punch(tCarte) + punch(tSucces);
+  const derive = interpolate(f, [0, dur], index % 2 ? [-18, 18] : [18, -18], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const sx = secousse * Math.sin(f * 2.7), sy = secousse * Math.cos(f * 3.3);
+
+  // --- Transition d'entrée (alterne : glissé rapide, zoom traversant, coupe sèche)
+  const type = index === 0 ? 'coupe' : ['glisse', 'zoom', 'coupe'][index % 3];
+  const p = o ? interpolate(brut, [0, o], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic) }) : 1;
+  let entree: React.CSSProperties = {};
+  if (type === 'glisse' && o) entree = { transform: `translateX(${(1 - p) * W}px)`, filter: p < 1 ? `blur(${(1 - p) * 14}px)` : undefined };
+  else if (type === 'zoom' && o) entree = { transform: `scale(${1 + (1 - p) * 0.6})`, opacity: p, filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined };
+  else if (o) entree = { opacity: brut >= o ? 1 : 0 };
+
+  // --- Placement et entrée des personnages
   const robot = s.robot && s.robot !== 'aucun' ? s.robot : null;
-  const nb = Math.min(4, s.collegues ?? 0);
+  const nb = Math.min(3, s.collegues ?? 0);
+  const nouveauDecor = !precedente || precedente.decor !== s.decor;
   let px = robot ? 360 : 540;
-  if (s.action === 'marche') px = interpolate(f, [0, dur], [px - 200, px + 80]);
-  const posFig = robot ? [170, 40, 120, 60] : [180, 900, 80, 1000];
+  if (s.action === 'marche') px = interpolate(f, [0, dur], [px - 200, px + 80], { extrapolateLeft: 'clamp' });
+  const entreeEnMarchant = nouveauDecor && index > 0 && f < 16 && s.action !== 'marche';
+  if (entreeEnMarchant) { px = interpolate(f, [-O, 16], [px - 330, px], { extrapolateLeft: 'clamp', easing: Easing.out(Easing.quad) }); action = 'marche'; }
+  const robotY = robot && (!precedente || precedente.robot !== s.robot)
+    ? interpolate(f, [0, 18], [-700, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.back(1.4)) }) : 0;
+  const posFig = robot ? [170, 40, 120] : [180, 900, 80];
+
   return (
-    <AbsoluteFill style={{ overflow: 'hidden' }}>
-      <AbsoluteFill style={{ transform: `scale(${zoom})`, transformOrigin: '50% 60%' }}>
+    <AbsoluteFill style={{ overflow: 'hidden', ...entree }}>
+      <AbsoluteFill style={{ transform: `translate(${derive + sx}px, ${sy}px) scale(${zoom})`, transformOrigin: '50% 62%' }}>
         <Decor nom={s.decor} f={f} nuit={s.nuit} tableau={s.tableau} />
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0 }}>
           {Array.from({ length: nb }).map((_, i) => (
-            <Perso key={i} a={figurant(i)} humeur={s.humeur === 'triste' || s.humeur === 'inquiet' ? 'inquiet' : 'content'}
-              action={s.action === 'celebre' ? 'saute' : s.action === 'tape' ? 'tape' : 'idle'} f={f} decalage={i * 13} x={posFig[i]} y={PIEDS_Y - 40} echelle={0.82} />
+            <Perso key={i} a={figurant(i)} humeur={humeur === 'triste' || humeur === 'inquiet' ? 'inquiet' : humeur === 'fier' ? 'content' : 'content'}
+              action={action === 'celebre' ? 'saute' : s.action === 'tape' ? 'tape' : 'idle'} f={f} decalage={i * 13}
+              x={posFig[i] + (nouveauDecor && index > 0 ? interpolate(f, [-O, 18 + i * 4], [i % 2 ? 400 : -400, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.quad) }) : 0)}
+              y={PIEDS_Y - 40} echelle={0.82} />
           ))}
-          <Perso a={perso} humeur={s.humeur} action={s.action} f={f} x={px} y={PIEDS_Y} echelle={1.08} />
-          {robot && <Robot mode={robot} f={f} x={790} y={PIEDS_Y} />}
+          <Perso a={perso} humeur={humeur} action={action} f={f} x={px} y={PIEDS_Y} echelle={1.08} />
+          <Emote humeur={humeur} action={action} f={Math.max(0, f)} x={px + 20} y={PIEDS_Y - 610} />
+          {robot && <Robot mode={robot} f={f} x={790} y={PIEDS_Y + robotY} />}
+          {robot === 'remplace' && <Binaire f={f} x={790} y={PIEDS_Y + robotY} />}
         </svg>
       </AbsoluteFill>
-      {s.confettis && <Confettis debut={0} />}
-      {s.age !== undefined && <PastilleAge age={s.age} debut={precedente?.age === s.age ? -30 : 0} />}
-      {s.badge && <PastilleVerte texte={s.badge} debut={precedente?.badge === s.badge ? -30 : 0} />}
-      {s.etiquette && <Etiquette texte={s.etiquette} debut={0} />}
-      {s.carte && <Carte c={{ ...s.carte, debut: s.carte.debut - s.debut }} />}
-      {s.succes && <Succes titre={s.succes.titre} echec={s.succes.echec} debut={s.succes.debut - s.debut} />}
-      {s.bulle && <Bulle texte={s.bulle.texte} debut={s.bulle.debut - s.debut} x={robot ? 790 : px + 60} y={robot ? 830 : 880} />}
+      {s.confettis && <Confettis debut={o} />}
+      {echec && depuis(tSucces) >= 0 && depuis(tSucces) < 10 && <AbsoluteFill style={{ background: C.rouge, opacity: 0.25 * (1 - depuis(tSucces) / 10) }} />}
+      {!echec && depuis(tSucces) >= 0 && depuis(tSucces) < 8 && <AbsoluteFill style={{ background: '#fff', opacity: 0.35 * (1 - depuis(tSucces) / 8) }} />}
+      {s.age !== undefined && <PastilleAge age={s.age} de={precedente?.age} debut={precedente?.age === s.age ? -30 : o} />}
+      {s.badge && <PastilleVerte texte={s.badge} debut={precedente?.badge === s.badge ? -30 : o} />}
+      {s.etiquette && <Etiquette texte={s.etiquette} debut={o} />}
+      {s.carte && <Carte c={{ ...s.carte, debut: rel(s.carte.debut) + o }} />}
+      {s.succes && <Succes titre={s.succes.titre} echec={s.succes.echec} debut={rel(s.succes.debut) + o} />}
+      {s.bulle && <Bulle texte={s.bulle.texte} debut={rel(s.bulle.debut) + o} x={robot ? 790 : px + 60} y={robot ? 830 : 880} />}
     </AbsoluteFill>
   );
 };
 
 export const Short: React.FC<Plan> = (plan) => (
   <AbsoluteFill style={{ background: '#000' }}>
-    {plan.scenes.map((s, i) => (
-      <Sequence key={i} from={s.debut} durationInFrames={Math.max(1, s.fin - s.debut)}>
-        <Scene s={s} perso={plan.perso} precedente={plan.scenes[i - 1]} />
-      </Sequence>
-    ))}
+    {plan.scenes.map((s, i) => {
+      const o = i > 0 ? O : 0;
+      const suite = i < plan.scenes.length - 1 ? O : 0;
+      return (
+        <Sequence key={i} from={s.debut - o} durationInFrames={Math.max(1, s.fin - s.debut + o + suite)}>
+          <Scene s={s} perso={plan.perso} precedente={plan.scenes[i - 1]} index={i} />
+        </Sequence>
+      );
+    })}
     <SousTitres mots={plan.mots} />
     {plan.audio && <Audio src={staticFile(plan.audio)} />}
   </AbsoluteFill>

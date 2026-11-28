@@ -86,11 +86,17 @@ def main():
     texte = planif.texte_complet(script)
     voix_mp3 = os.path.join(dossier_pub, "voix.mp3")
     mots = voix.generer(texte, voix_mp3)
-    debuts, i = [], 0
+    # respirations : entre les scènes, et plus courtes entre deux phrases d'une même scène
+    pauses, i = {}, 0
+    p_scene, p_phrase = float(os.environ.get("PAUSE_SCENES", "0.4")), float(os.environ.get("PAUSE_PHRASES", "0.15"))
     for sc in script["scenes"]:
-        debuts.append(i)
-        i += len(sc["texte"].split())
-    mots = sons.aerer(voix_mp3, mots, debuts, float(os.environ.get("PAUSE_SCENES", "0.35")))
+        pauses[i] = p_scene
+        mots_sc = sc["texte"].split()
+        for k, m in enumerate(mots_sc[:-1]):
+            if m[-1] in ".!?…":
+                pauses[i + k + 1] = p_phrase
+        i += len(mots_sc)
+    mots = sons.aerer(voix_mp3, mots, pauses)
     print(f"[voix] {len(mots)} mots, {mots[-1]['fin']:.1f} s")
 
     # 3. Plan + sons
@@ -122,7 +128,7 @@ def main():
     legende += "\n(Années 2027+ : projection imaginée)"
     open(os.path.join(sortie, "legende.txt"), "w", encoding="utf-8").write(legende)
     print(legende)
-    telegram(video, f"🤖 {script['metier']}\n\n{legende}")
+    telegram(video, f"🤖 {script['metier']}\n🎙️ {voix.MOTEUR}\n\n{legende}")
 
     if not args.demo:
         with open(HISTO, "a", encoding="utf-8") as fh:

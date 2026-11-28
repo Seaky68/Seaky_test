@@ -40,10 +40,22 @@ La voix de la vidéo envoyée est une voix d'IA masculine, jeune et expressive. 
    Sans variable, le programme utilise la voix `j1qkMM79X5JLC4ZM86vA` que tu avais testée.
 3. Si tu connais le nom exact de la voix utilisée par @respawn_fr, cherche-le directement dans la bibliothèque.
 
+## Choisir la voix à l'oreille (mode test-voix)
+Onglet **Actions**, puis **Run workflow**, puis choisis le mode **test-voix**. Tu reçois sur Telegram la même phrase lue de
+plusieurs façons (modèles et réglages différents, plus la voix gratuite pour comparer). Chaque audio indique les valeurs
+à recopier dans les variables GitHub. Pour comparer plusieurs voix, mets leurs IDs dans la variable `VOIX_A_TESTER`,
+séparés par des virgules. Chaque test consomme environ 2 000 crédits ElevenLabs.
+La légende de chaque vidéo sur Telegram indique aussi la voix réellement utilisée (🎙️).
+
 ## Réglages (variables facultatives)
+- `REGLAGE_VOIX` : `expressif` (défaut, intonation vivante), `naturel` ou `stable` (plus posé, plus monotone).
 - `VOIX_ELEVENLABS` : l'ID de la voix.
 - `MODELE_VOIX` : `eleven_multilingual_v2` par défaut. `eleven_turbo_v2_5` est moins cher et plus rapide.
-- `VITESSE_VOIX` : `1.08` par défaut. Monte à `1.15` pour un débit plus nerveux.
+- `VITESSE_VOIX` : vitesse de la voix ElevenLabs, `1.0` par défaut (de `0.7` à `1.2`). Le débit est surtout ralenti par les pauses.
+- `VITESSE_EDGE` : vitesse de la voix gratuite, `-4%` par défaut.
+- `PAUSE_SCENES` : respiration entre deux scènes, en secondes (`0.4` par défaut).
+- `PAUSE_PHRASES` : petite pause entre deux phrases d'une même scène (`0.15` par défaut).
+- `VOLUME_MUSIQUE` : niveau de la musique, `0.022` par défaut. Elle baisse aussi automatiquement quand la voix parle.
 - `MUSIQUE` : `auto` (tes fichiers du dossier `musique/`, sinon la musique générée), `generee` ou `aucune`.
 - `MODELE_CLAUDE` : un autre modèle Claude.
 - Sans clé ElevenLabs, le programme bascule sur la voix gratuite edge-tts (Remy).

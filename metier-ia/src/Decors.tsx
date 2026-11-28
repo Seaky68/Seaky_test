@@ -5,6 +5,150 @@ import { C, H, SOL_Y, W, POLICE_TITRE } from './theme';
 const T = C.trait;
 type P = { f: number; nuit?: boolean; tableau?: string };
 
+
+// ---------- Accessoires de détail ----------
+const Horloge: React.FC<{ x: number; y: number; f: number }> = ({ x, y, f }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <circle r={58} fill="#fffdf6" stroke={T} strokeWidth={6} />
+    <circle r={46} fill="none" stroke="#e8e0cc" strokeWidth={3} />
+    {Array.from({ length: 12 }).map((_, i) => <line key={i} x1={0} y1={-44} x2={0} y2={-36} stroke={T} strokeWidth={i % 3 ? 2 : 4} transform={`rotate(${i * 30})`} />)}
+    <line x1={0} y1={0} x2={0} y2={-24} stroke={T} strokeWidth={6} strokeLinecap="round" transform={`rotate(${f * 0.5 + 60})`} />
+    <line x1={0} y1={0} x2={0} y2={-36} stroke={T} strokeWidth={4} strokeLinecap="round" transform={`rotate(${f * 6})`} />
+    <circle r={5} fill={C.rouge} />
+  </g>
+);
+
+const Etagere: React.FC<{ x: number; y: number }> = ({ x, y }) => {
+  const cols = ['#e5383b', '#2b47c9', '#2a9d8f', '#f4b400', '#8e5bd0', '#f28482', '#4c9a5a'];
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      {[0, 1].map((r) => (
+        <g key={r}>
+          {Array.from({ length: 8 }).map((_, i) => {
+            const h = 70 + ((i * 37 + r * 11) % 30);
+            const pench = i === 6 && r === 0;
+            return <rect key={i} x={10 + i * 30} y={r * 120 + 100 - h} width={24} height={h} rx={3} fill={cols[(i + r * 3) % cols.length]} stroke={T} strokeWidth={2.5}
+              transform={pench ? `rotate(14 ${34 + i * 30} ${r * 120 + 100})` : undefined} />;
+          })}
+          <rect x={0} y={r * 120 + 100} width={270} height={14} fill={C.boisFonce} stroke={T} strokeWidth={3} />
+        </g>
+      ))}
+    </g>
+  );
+};
+
+const Tasse: React.FC<{ x: number; y: number; f: number }> = ({ x, y, f }) => (
+  <g transform={`translate(${x} ${y})`}>
+    {[0, 1].map((i) => (
+      <path key={i} d={`M ${-6 + i * 12} -40 q 8 -12 0 -24 q -8 -12 0 -24`} stroke="#fff" strokeWidth={4} fill="none" strokeLinecap="round"
+        opacity={0.35 + 0.35 * Math.sin(f / 8 + i * 2)} transform={`translate(0 ${-((f / 2 + i * 10) % 14)})`} />
+    ))}
+    <path d="M -18 -34 L 18 -34 L 14 0 L -14 0 Z" fill="#fff" stroke={T} strokeWidth={3} />
+    <path d="M 17 -26 q 14 2 10 14 q -3 8 -13 6" fill="none" stroke={T} strokeWidth={3} />
+    <rect x={-16} y={-24} width={32} height={8} fill={C.rouge} opacity={0.8} />
+  </g>
+);
+
+const LampeBureau: React.FC<{ x: number; y: number }> = ({ x, y }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <path d="M -60 0 L 60 0 L 0 260 Z" fill="#fff6c8" opacity={0.18} transform="translate(0 -150)" />
+    <ellipse cx={0} cy={0} rx={30} ry={8} fill="#4a4f5a" stroke={T} strokeWidth={3} />
+    <line x1={0} y1={0} x2={-20} y2={-90} stroke="#4a4f5a" strokeWidth={8} strokeLinecap="round" />
+    <line x1={-20} y1={-90} x2={20} y2={-150} stroke="#4a4f5a" strokeWidth={8} strokeLinecap="round" />
+    <path d="M 0 -170 L 50 -150 L 30 -120 Z" fill={C.or} stroke={T} strokeWidth={3} />
+  </g>
+);
+
+const Rayons: React.FC<{ x: number; y: number; w: number; h: number }> = ({ x, y, w, h }) => (
+  <path d={`M ${x} ${y} L ${x + w} ${y} L ${x + w - 260} ${SOL_Y + 260} L ${x - 380} ${SOL_Y + 260} Z`} fill="url(#rayon)" opacity={0.9}>
+    <title>{h}</title>
+  </path>
+);
+
+const Poster: React.FC<{ x: number; y: number; texte: string; couleur: string; rot?: number }> = ({ x, y, texte, couleur, rot = 0 }) => (
+  <g transform={`translate(${x} ${y}) rotate(${rot})`}>
+    <rect x={-70} y={-95} width={140} height={190} fill={couleur} stroke={T} strokeWidth={4} />
+    <circle cx={0} cy={-20} r={38} fill="rgba(255,255,255,0.85)" />
+    <path d="M -22 -14 L -6 4 L 26 -36" stroke={couleur} strokeWidth={9} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    <text x={0} y={60} textAnchor="middle" fontFamily={POLICE_TITRE} fontSize={30} fill="#fff">{texte}</text>
+    <circle cx={0} cy={-88} r={6} fill={C.rouge} stroke={T} strokeWidth={2} />
+  </g>
+);
+
+const Tapis: React.FC<{ x: number; y: number; w: number; couleur: string }> = ({ x, y, w, couleur }) => (
+  <g>
+    <ellipse cx={x} cy={y} rx={w / 2} ry={70} fill={couleur} stroke={T} strokeWidth={3} />
+    <ellipse cx={x} cy={y} rx={w / 2 - 30} ry={48} fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth={5} strokeDasharray="18 12" />
+  </g>
+);
+
+const Arbre: React.FC<{ x: number; y: number; s?: number; f: number }> = ({ x, y, s = 1, f }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <rect x={-14} y={-200} width={28} height={200} fill="#8a5a3b" stroke={T} strokeWidth={3} />
+    <g transform={`rotate(${Math.sin(f / 25) * 1.5} 0 -200)`}>
+      <circle cx={-60} cy={-250} r={70} fill="#5aa469" stroke={T} strokeWidth={3} />
+      <circle cx={55} cy={-260} r={75} fill="#5aa469" stroke={T} strokeWidth={3} />
+      <circle cx={0} cy={-320} r={85} fill="#66b876" stroke={T} strokeWidth={3} />
+      <circle cx={-25} cy={-345} r={22} fill="rgba(255,255,255,0.22)" />
+    </g>
+    <rect x={-44} y={-6} width={88} height={12} rx={4} fill="#9b8f7a" stroke={T} strokeWidth={2} />
+  </g>
+);
+
+const Lampadaire: React.FC<{ x: number; nuit?: boolean }> = ({ x, nuit }) => (
+  <g>
+    {nuit && <circle cx={x + 50} cy={SOL_Y - 430} r={170} fill="url(#lueur)" />}
+    <rect x={x - 8} y={SOL_Y - 440} width={16} height={460} fill="#3d4352" stroke={T} strokeWidth={3} />
+    <path d={`M ${x} ${SOL_Y - 440} Q ${x} ${SOL_Y - 480} ${x + 50} ${SOL_Y - 470}`} stroke="#3d4352" strokeWidth={10} fill="none" />
+    <path d={`M ${x + 25} ${SOL_Y - 470} L ${x + 75} ${SOL_Y - 470} L ${x + 65} ${SOL_Y - 440} L ${x + 35} ${SOL_Y - 440} Z`} fill={nuit ? '#ffe28a' : '#e8e8e0'} stroke={T} strokeWidth={3} />
+  </g>
+);
+
+const Oiseaux: React.FC<{ f: number }> = ({ f }) => (
+  <g stroke={T} strokeWidth={4} fill="none" strokeLinecap="round">
+    {[0, 1, 2].map((i) => {
+      const x = ((f * (2.2 + i * 0.4) + i * 260) % 1400) - 150;
+      const y = 420 + i * 50 + Math.sin(f / 10 + i) * 12;
+      const b = 8 * Math.sin(f / 3 + i);
+      return <path key={i} d={`M ${x - 16} ${y - b} Q ${x - 8} ${y - 8} ${x} ${y} Q ${x + 8} ${y - 8} ${x + 16} ${y - b}`} />;
+    })}
+  </g>
+);
+
+const Boutiques: React.FC<{ nuit?: boolean }> = ({ nuit }) => {
+  const c = [C.rouge, C.vert, C.bleu, C.or];
+  return (
+    <g>
+      {[20, 290, 540, 820].map((x, i) => (
+        <g key={i}>
+          <rect x={x} y={SOL_Y - 190} width={220} height={190} fill={nuit ? '#3a3f66' : '#f4ecdc'} stroke={T} strokeWidth={3} />
+          <rect x={x + 18} y={SOL_Y - 140} width={120} height={120} fill={nuit ? '#ffd76a' : '#bfe3f7'} stroke={T} strokeWidth={3} />
+          <rect x={x + 150} y={SOL_Y - 140} width={52} height={140} fill={C.boisFonce} stroke={T} strokeWidth={3} />
+          {Array.from({ length: 6 }).map((_, k) => (
+            <path key={k} d={`M ${x + k * 37} ${SOL_Y - 200} L ${x + (k + 1) * 37} ${SOL_Y - 200} L ${x + (k + 1) * 37} ${SOL_Y - 170} Q ${x + k * 37 + 18} ${SOL_Y - 155} ${x + k * 37} ${SOL_Y - 170} Z`}
+              fill={k % 2 ? '#fff' : c[i]} stroke={T} strokeWidth={2.5} />
+          ))}
+        </g>
+      ))}
+    </g>
+  );
+};
+
+const VilleLointaine: React.FC<{ nuit?: boolean }> = ({ nuit }) => (
+  <g fill={nuit ? '#2f3460' : '#b9d6e8'} opacity={0.9}>
+    {[[0, 240, 120], [110, 320, 90], [190, 200, 140], [320, 380, 100], [410, 260, 130], [540, 340, 110], [640, 220, 150], [780, 300, 120], [890, 380, 100], [980, 250, 120]].map(([x, h, w], i) => (
+      <rect key={i} x={x} y={SOL_Y - 640 - h * 0.6} width={w} height={h} />
+    ))}
+  </g>
+);
+
+const Soleil: React.FC<{ f: number }> = ({ f }) => (
+  <g transform="translate(860 300)">
+    <circle r={140 + 6 * Math.sin(f / 20)} fill="#fff3c4" opacity={0.45} />
+    <circle r={70} fill="#ffe08a" />
+  </g>
+);
+
 const Ciel: React.FC<P> = ({ f, nuit }) => (
   <g>
     <defs>
@@ -65,17 +209,27 @@ const SolRue: React.FC<P> = ({ nuit }) => (
   <g>
     <rect y={SOL_Y} width={W} height={H - SOL_Y} fill={nuit ? '#4b4a5c' : C.sol} />
     <rect y={SOL_Y} width={W} height={26} fill={nuit ? '#5a596c' : '#d6cab6'} stroke={T} strokeWidth={2} />
+    {Array.from({ length: 12 }).map((_, i) => <line key={i} x1={i * 95} y1={SOL_Y + 26} x2={i * 95 - 40} y2={SOL_Y + 300} stroke="rgba(0,0,0,0.07)" strokeWidth={3} />)}
+    <line x1={0} y1={SOL_Y + 120} x2={W} y2={SOL_Y + 120} stroke="rgba(0,0,0,0.06)" strokeWidth={3} />
+    <rect y={SOL_Y + 300} width={W} height={H - SOL_Y - 300} fill={nuit ? '#3a3a48' : '#8f8b86'} />
+    {Array.from({ length: 6 }).map((_, i) => <rect key={i} x={40 + i * 200} y={SOL_Y + 420} width={110} height={16} rx={4} fill="#f4f1e8" opacity={0.85} />)}
   </g>
 );
 
 const MurInterieur: React.FC<{ couleur?: string; parquet?: boolean; nuit?: boolean }> = ({ couleur = C.mur, parquet = true, nuit }) => (
   <g>
     <rect width={W} height={SOL_Y} fill={nuit ? '#5d5a72' : couleur} />
+    <rect width={W} height={SOL_Y} fill="url(#solgrad)" />
+    <rect y={SOL_Y - 300} width={W} height={300} fill="rgba(0,0,0,0.05)" />
+    {Array.from({ length: 9 }).map((_, i) => <rect key={i} x={30 + i * 120} y={SOL_Y - 270} width={90} height={220} rx={6} fill="none" stroke="rgba(0,0,0,0.08)" strokeWidth={4} />)}
+    <rect y={SOL_Y - 300} width={W} height={10} fill="rgba(255,255,255,0.5)" />
     <rect y={SOL_Y - 30} width={W} height={30} fill={nuit ? '#4a4860' : C.murOmbre} stroke={T} strokeWidth={2} />
     {parquet ? (
       <g>
         <rect y={SOL_Y} width={W} height={H - SOL_Y} fill={nuit ? '#8a6f55' : '#cdb38f'} />
         {Array.from({ length: 9 }).map((_, i) => <line key={i} x1={i * 135} y1={SOL_Y} x2={i * 135 - 60} y2={H} stroke="#b39672" strokeWidth={3} />)}
+        {Array.from({ length: 6 }).map((_, i) => <line key={`h${i}`} x1={0} y1={SOL_Y + 60 + i * i * 22} x2={W} y2={SOL_Y + 60 + i * i * 22} stroke="#bfa27e" strokeWidth={2} opacity={0.5} />)}
+        <rect y={SOL_Y} width={W} height={H - SOL_Y} fill="url(#solgrad)" />
       </g>
     ) : <rect y={SOL_Y} width={W} height={H - SOL_Y} fill="#d9dde3" />}
   </g>
@@ -132,8 +286,14 @@ const Bureau: React.FC<P> = ({ f, nuit, tableau }) => (
   <g>
     <MurInterieur nuit={nuit} />
     <FenetreVille x={640} y={420} w={330} h={420} nuit={nuit} />
+    {!nuit && <Rayons x={640} y={420} w={330} h={420} />}
+    <Horloge x={470} y={420} f={f} />
     <Cadre x={120} y={470} />
+    <Etagere x={90} y={640} />
+    <Tapis x={560} y={SOL_Y + 190} w={620} couleur="#c96f5a" />
     <BureauMeuble x={60} f={f} ecran={tableau} />
+    <Tasse x={115} y={SOL_Y - 135} f={f} />
+    <LampeBureau x={390} y={SOL_Y - 135} />
     <Plante x={980} y={SOL_Y + 10} />
   </g>
 );
@@ -147,11 +307,15 @@ const OpenSpace: React.FC<P> = ({ f, nuit, tableau }) => (
         <path d={`M ${x - 70} 160 L ${x + 70} 160 L ${x + 40} 120 L ${x - 40} 120 Z`} fill="#fff6d5" stroke={T} strokeWidth={3} />
       </g>
     ))}
-    <rect x={60} y={420} width={960} height={110} rx={8} fill="#2a9d8f" opacity={0.18} />
-    <text x={540} y={495} textAnchor="middle" fontFamily={POLICE_TITRE} fontSize={56} fill="#2a9d8f" opacity={0.7}>{tableau || 'OPEN SPACE'}</text>
+    {tableau && <rect x={290} y={375} width={500} height={80} rx={8} fill="#2a9d8f" opacity={0.18} />}
+    {tableau && <text x={540} y={432} textAnchor="middle" fontFamily={POLICE_TITRE} fontSize={48} fill="#2a9d8f" opacity={0.75}>{tableau}</text>}
+    <Poster x={170} y={620} texte="TEAM" couleur={C.vert} rot={-3} />
+    <Poster x={910} y={610} texte="GO !" couleur={C.rouge} rot={4} />
+    <Horloge x={540} y={630} f={f} />
     {[30, 370, 710].map((x, i) => (
-      <g key={i} transform={`translate(${x} ${-60}) scale(0.88)`}><BureauMeuble x={0} f={f + i * 7} /></g>
+      <g key={i} transform={`translate(${x} ${-60}) scale(0.88)`}><BureauMeuble x={0} f={f + i * 7} /><Tasse x={60} y={SOL_Y - 135} f={f + i * 20} /></g>
     ))}
+    <Plante x={540} y={SOL_Y + 30} />
   </g>
 );
 
@@ -160,11 +324,27 @@ const Reunion: React.FC<P> = ({ f, nuit, tableau }) => (
     <MurInterieur couleur="#e9e2d6" nuit={nuit} />
     <Ecran x={150} y={330} w={780} h={470} f={f} texte={tableau} graphe={!tableau} />
     <rect x={120} y={SOL_Y - 60} width={840} height={36} rx={8} fill={C.boisFonce} stroke={T} strokeWidth={4} />
+    <Tasse x={300} y={SOL_Y - 60} f={f} /><Tasse x={760} y={SOL_Y - 60} f={f + 30} />
+    <rect x={480} y={SOL_Y - 75} width={110} height={16} rx={3} fill="#fff" stroke={T} strokeWidth={2} transform={`rotate(-4 535 ${SOL_Y - 67})`} />
+    <Horloge x={990} y={300} f={f} />
     <Plante x={70} y={SOL_Y + 10} />
   </g>
 );
 
-const Rue: React.FC<P> = (p) => (<g><Ciel {...p} /><Immeubles {...p} /><SolRue {...p} /></g>);
+const Rue: React.FC<P> = (p) => (
+  <g>
+    <Ciel {...p} />
+    {!p.nuit && <Soleil f={p.f} />}
+    <VilleLointaine nuit={p.nuit} />
+    {!p.nuit && <Oiseaux f={p.f} />}
+    <Immeubles {...p} />
+    <Boutiques nuit={p.nuit} />
+    <SolRue {...p} />
+    <Arbre x={140} y={SOL_Y + 20} s={0.95} f={p.f} />
+    <Lampadaire x={680} nuit={p.nuit} />
+    <Arbre x={980} y={SOL_Y + 20} s={0.85} f={p.f + 40} />
+  </g>
+);
 
 const Agence: React.FC<P> = (p) => (
   <g>
@@ -179,11 +359,13 @@ const Agence: React.FC<P> = (p) => (
   </g>
 );
 
-const Appartement: React.FC<P> = ({ nuit }) => (
+const Appartement: React.FC<P> = ({ f, nuit }) => (
   <g>
     <MurInterieur couleur="#efe3d0" nuit={nuit} />
     <FenetreVille x={590} y={400} w={380} h={440} nuit={nuit} />
     <Cadre x={110} y={500} />
+    <Horloge x={420} y={560} f={f} />
+    <Tapis x={420} y={SOL_Y + 200} w={700} couleur="#7a9cc6" />
     <g>
       <rect x={60} y={SOL_Y - 200} width={440} height={140} rx={30} fill="#5b7bd5" stroke={T} strokeWidth={4} />
       <rect x={40} y={SOL_Y - 130} width={480} height={100} rx={26} fill="#6f8de0" stroke={T} strokeWidth={4} />
@@ -192,7 +374,9 @@ const Appartement: React.FC<P> = ({ nuit }) => (
     <g>
       <line x1={560} y1={SOL_Y + 10} x2={560} y2={SOL_Y - 300} stroke={T} strokeWidth={6} />
       <path d={`M 510 ${SOL_Y - 300} L 610 ${SOL_Y - 300} L 590 ${SOL_Y - 380} L 530 ${SOL_Y - 380} Z`} fill={nuit ? '#ffe28a' : '#f6efd9'} stroke={T} strokeWidth={4} />
+      {nuit && <circle cx={560} cy={SOL_Y - 330} r={260} fill="url(#lueur)" />}
     </g>
+    {[0, 1, 2].map((i) => <rect key={i} x={110 + i * 100} y={SOL_Y - 190} width={80} height={60} rx={16} fill={['#f4b400', '#e5383b', '#fff'][i]} stroke={T} strokeWidth={3} transform={`rotate(${(i - 1) * 8} ${150 + i * 100} ${SOL_Y - 160})`} />)}
   </g>
 );
 
@@ -217,12 +401,16 @@ const Serveurs: React.FC<P> = ({ f }) => (
   </g>
 );
 
-const Formation: React.FC<P> = ({ tableau }) => (
+const Formation: React.FC<P> = ({ tableau, f }) => (
   <g>
     <MurInterieur couleur="#efe6d4" />
+    <Horloge x={950} y={300} f={f} />
     <rect x={150} y={400} width={780} height={440} rx={10} fill="#2f6b4f" stroke={C.boisFonce} strokeWidth={22} />
     <text x={540} y={640} textAnchor="middle" fontFamily={POLICE_TITRE} fontSize={Math.min(90, 1400 / Math.max(6, (tableau || 'FORMATION').length))} fill="#f3f3e8">{tableau || 'FORMATION'}</text>
     <rect x={160} y={840} width={760} height={18} fill={C.boisFonce} />
+    <path d="M 220 760 q 60 -30 120 0 t 120 0" stroke="#f3f3e8" strokeWidth={4} fill="none" opacity={0.6} />
+    <rect x={820} y={826} width={40} height={12} rx={3} fill="#fff" />
+    <Plante x={980} y={SOL_Y + 10} />
   </g>
 );
 
@@ -303,5 +491,23 @@ export const DECORS: Record<string, React.FC<P>> = {
 
 export const Decor: React.FC<{ nom: string } & P> = ({ nom, ...p }) => {
   const D = DECORS[nom] ?? Bureau;
-  return <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0 }}><D {...p} /></svg>;
+  return (
+    <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0 }}>
+      <defs>
+        <linearGradient id="rayon" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fffbe8" stopOpacity={0.55} />
+          <stop offset="1" stopColor="#fffbe8" stopOpacity={0} />
+        </linearGradient>
+        <radialGradient id="lueur">
+          <stop offset="0" stopColor="#ffe28a" stopOpacity={0.55} />
+          <stop offset="1" stopColor="#ffe28a" stopOpacity={0} />
+        </radialGradient>
+        <linearGradient id="solgrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#000" stopOpacity={0.12} />
+          <stop offset="0.25" stopColor="#000" stopOpacity={0} />
+        </linearGradient>
+      </defs>
+      <D {...p} />
+    </svg>
+  );
 };

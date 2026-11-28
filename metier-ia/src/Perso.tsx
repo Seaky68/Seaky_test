@@ -66,7 +66,8 @@ const Visage: React.FC<{ humeur: Humeur; f: number; a: Apparence }> = ({ humeur,
   }
   const sourcils = humeur === 'triste' || humeur === 'inquiet'
     ? <g stroke={T} strokeWidth={4.5} strokeLinecap="round"><line x1={-34} y1={-398} x2={-14} y2={-404} /><line x1={34} y1={-398} x2={14} y2={-404} /></g>
-    : humeur === 'surpris' ? <g stroke={T} strokeWidth={4.5} strokeLinecap="round"><line x1={-32} y1={-408} x2={-14} y2={-410} /><line x1={32} y1={-408} x2={14} y2={-410} /></g> : null;
+    : humeur === 'surpris' ? <g stroke={T} strokeWidth={4.5} strokeLinecap="round"><line x1={-32} y1={-408} x2={-14} y2={-410} /><line x1={32} y1={-408} x2={14} y2={-410} /></g>
+    : <g stroke={a.cheveux} strokeWidth={5} strokeLinecap="round" fill="none"><path d="M -34 -399 Q -24 -405 -13 -400" /><path d="M 34 -399 Q 24 -405 13 -400" /></g>;
   return (
     <g>
       <circle cx={-42} cy={-352} r={11} fill={C.rose} opacity={0.75} />
@@ -96,7 +97,12 @@ const Cheveux: React.FC<{ a: Apparence; arriere?: boolean }> = ({ a, arriere }) 
     case 'boucle':
       return <g fill={c} stroke={T} strokeWidth={3}>{[-60, -38, -14, 12, 36, 58].map((x, i) => <circle key={i} cx={x} cy={-418 + Math.abs(x) * 0.45} r={24} />)}</g>;
     default: {
-      const base = <path d="M -71 -372 Q -78 -450 0 -446 Q 78 -450 71 -372 Q 60 -404 22 -404 Q 0 -394 -20 -404 Q -58 -404 -71 -372 Z" fill={c} stroke={T} strokeWidth={3.5} strokeLinejoin="round" />;
+      const base = (
+        <g>
+          <path d="M -71 -372 Q -78 -450 0 -446 Q 78 -450 71 -372 Q 60 -404 22 -404 Q 0 -394 -20 -404 Q -58 -404 -71 -372 Z" fill={c} stroke={T} strokeWidth={3.5} strokeLinejoin="round" />
+          <path d="M -40 -428 Q -10 -442 22 -434" stroke="rgba(255,255,255,0.35)" strokeWidth={7} fill="none" strokeLinecap="round" />
+        </g>
+      );
       if (a.coiffure === 'chignon') return <g><circle cx={0} cy={-452} r={26} fill={c} stroke={T} strokeWidth={3.5} />{base}</g>;
       return base;
     }
@@ -118,8 +124,13 @@ const Corps: React.FC<{ a: Apparence }> = ({ a }) => {
       ) : (
         <g>
           <path d={torse} fill={a.haut} stroke={T} strokeWidth={4} strokeLinejoin="round" />
+          <path d="M 18 -292 L 54 -292 Q 60 -292 60 -280 L 50 -150 L 26 -150 Z" fill="rgba(0,0,0,0.13)" />
+          <rect x={-50} y={-166} width={100} height={16} fill={a.bas} stroke={T} strokeWidth={3} />
+          <rect x={-9} y={-165} width={18} height={14} rx={2} fill="#d9b44a" stroke={T} strokeWidth={2} />
           {tenue === 'chemise' && <path d="M -22 -292 L 0 -262 L 22 -292" fill="#fff" stroke={T} strokeWidth={3} strokeLinejoin="round" />}
-          {tenue === 'chemise' && <line x1={0} y1={-262} x2={0} y2={-152} stroke={T} strokeWidth={2.5} opacity={0.5} />}
+          {tenue === 'chemise' && <g fill={T} opacity={0.55}><circle cx={0} cy={-238} r={3} /><circle cx={0} cy={-212} r={3} /><circle cx={0} cy={-186} r={3} /></g>}
+          {tenue === 'chemise' && <path d="M -44 -250 L -22 -250 L -22 -230 Q -33 -224 -44 -230 Z" fill="none" stroke={T} strokeWidth={2.5} opacity={0.5} />}
+
           {tenue === 'tshirt' && <path d="M -20 -292 Q 0 -272 20 -292" fill="none" stroke={T} strokeWidth={3} />}
           {tenue === 'gilet' && <g><path d="M -52 -280 L -44 -152 L -14 -152 L -18 -288 Z M 52 -280 L 44 -152 L 14 -152 L 18 -288 Z" fill="#ff8c1a" stroke={T} strokeWidth={3} /><rect x={-50} y={-205} width={34} height={9} fill="#e8e8e8" /><rect x={16} y={-205} width={34} height={9} fill="#e8e8e8" /></g>}
           {tenue === 'tablier' && <path d="M -36 -260 L 36 -260 L 40 -130 L -40 -130 Z" fill="#f2efe6" stroke={T} strokeWidth={3} />}
@@ -148,7 +159,8 @@ export const Perso: React.FC<Props> = ({ a, humeur, action, f, x, y, echelle = 1
     <g transform={`translate(${cote * 22} -156) rotate(${ang})`}>
       <line x1={0} y1={0} x2={0} y2={140} stroke={T} strokeWidth={28} strokeLinecap="round" />
       <line x1={0} y1={0} x2={0} y2={140} stroke={a.bas} strokeWidth={21} strokeLinecap="round" />
-      <ellipse cx={cote * 8} cy={150} rx={22} ry={11} fill={T} />
+      <path d={`M ${cote * 8 - 24} 154 Q ${cote * 8 - 24} 136 ${cote * 8} 136 Q ${cote * 8 + 26} 136 ${cote * 8 + 26} 154 Z`} fill="#3b2a22" stroke={T} strokeWidth={3} />
+      <rect x={cote * 8 - 25} y={151} width={52} height={7} rx={3} fill="#f1efe8" stroke={T} strokeWidth={2} />
     </g>
   );
   const ombre = 1 + p.dy / 140;
@@ -161,7 +173,12 @@ export const Perso: React.FC<Props> = ({ a, humeur, action, f, x, y, echelle = 1
         <g transform={`rotate(${p.tete} 0 -300) translate(0 ${action === 'assis_triste' ? 14 : 0})`}>
           <Cheveux a={a} arriere />
           <rect x={-16} y={-318} width={32} height={30} fill={a.peau} stroke={T} strokeWidth={3} />
+          <rect x={-14} y={-312} width={28} height={10} fill="rgba(0,0,0,0.18)" />
+          <ellipse cx={-72} cy={-366} rx={13} ry={18} fill={a.peau} stroke={T} strokeWidth={3.5} />
+          <ellipse cx={72} cy={-366} rx={13} ry={18} fill={a.peau} stroke={T} strokeWidth={3.5} />
           <circle cx={0} cy={-372} r={72} fill={a.peau} stroke={T} strokeWidth={4} />
+          <path d="M 30 -430 A 72 72 0 0 1 58 -320 A 80 80 0 0 0 30 -430 Z" fill="rgba(0,0,0,0.08)" />
+          <path d="M -4 -366 Q 4 -356 -2 -350" stroke={T} strokeWidth={3.5} fill="none" strokeLinecap="round" opacity={0.7} />
           <Visage humeur={humeur} f={ff} a={a} />
           <Cheveux a={a} />
         </g>

@@ -113,19 +113,19 @@ def _ecrire(piste: np.ndarray, sortie: str):
     os.remove(wav)
 
 
-def aerer(voix_mp3: str, mots: list, debuts_scenes: list, pause: float) -> list:
-    """Ajoute un silence entre les scènes (respiration) et décale le minutage des mots."""
+def aerer(voix_mp3: str, mots: list, pauses: dict) -> list:
+    """Ajoute des silences avant certains mots (respiration) et décale le minutage. pauses = {indice_mot: secondes}."""
     v = _lire(voix_mp3)
-    morceaux, decal, prec = [], 0.0, 0
+    morceaux, prec = [], 0
     nouveaux = [dict(m) for m in mots]
-    for i in sorted(set(debuts_scenes)):
-        if i <= 0 or i >= len(mots):
+    for i in sorted(pauses):
+        pause = pauses[i]
+        if i <= 0 or i >= len(mots) or pause <= 0:
             continue
         coupe = (mots[i - 1]["fin"] + mots[i]["debut"]) / 2
         c = int(coupe * SR)
         morceaux += [v[prec:c], np.zeros(int(pause * SR), np.float32)]
         prec = c
-        decal += pause
         for m in nouveaux[i:]:
             m["debut"] += pause
             m["fin"] += pause

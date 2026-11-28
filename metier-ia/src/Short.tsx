@@ -102,6 +102,8 @@ const Scene: React.FC<{ s: SceneT; perso: Apparence; precedente?: SceneT; index:
           {robot === 'remplace' && <Binaire f={f} x={790} y={PIEDS_Y + robotY} />}
         </svg>
       </AbsoluteFill>
+      {/* lumière douce et vignettage pour un rendu plus « fini » */}
+      <AbsoluteFill style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 40%, rgba(255,248,225,0.10) 0%, rgba(0,0,0,0) 60%), radial-gradient(ellipse 95% 75% at 50% 48%, rgba(0,0,0,0) 62%, rgba(20,18,40,0.32) 100%)' }} />
       {s.confettis && <Confettis debut={o} />}
       {echec && depuis(tSucces) >= 0 && depuis(tSucces) < 10 && <AbsoluteFill style={{ background: C.rouge, opacity: 0.25 * (1 - depuis(tSucces) / 10) }} />}
       {!echec && depuis(tSucces) >= 0 && depuis(tSucces) < 8 && <AbsoluteFill style={{ background: '#fff', opacity: 0.35 * (1 - depuis(tSucces) / 8) }} />}

@@ -69,12 +69,22 @@ def _aligner(texte: str, mesures: list) -> list:
     return res
 
 
-def elevenlabs(texte: str, sortie: str) -> list:
-    voix = os.environ.get("VOIX_ELEVENLABS", "j1qkMM79X5JLC4ZM86vA")
-    modele = os.environ.get("MODELE_VOIX", "eleven_multilingual_v2")
-    vitesse = float(os.environ.get("VITESSE_VOIX", "0.95"))
-    corps = {"text": texte, "model_id": modele, "language_code": "fr",
-             "voice_settings": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.35, "use_speaker_boost": True, "speed": vitesse}}
+# Préréglages ElevenLabs : stabilité basse = intonation plus vivante ; « style » = plus de caractère.
+REGLAGES = {
+    "expressif": {"stability": 0.32, "similarity_boost": 0.78, "style": 0.5},
+    "naturel": {"stability": 0.45, "similarity_boost": 0.8, "style": 0.25},
+    "stable": {"stability": 0.62, "similarity_boost": 0.8, "style": 0.1},
+}
+MOTEUR = "?"  # moteur réellement utilisé (affiché dans la légende Telegram)
+
+
+def elevenlabs(texte: str, sortie: str, voix: str | None = None, modele: str | None = None) -> list:
+    voix = voix or os.environ.get("VOIX_ELEVENLABS", "j1qkMM79X5JLC4ZM86vA")
+    modele = modele or os.environ.get("MODELE_VOIX", "eleven_multilingual_v2")
+    vitesse = float(os.environ.get("VITESSE_VOIX", "1.0"))
+    reglages = dict(REGLAGES.get(os.environ.get("REGLAGE_VOIX", "expressif"), REGLAGES["expressif"]))
+    reglages.update({"use_speaker_boost": True, "speed": vitesse})
+    corps = {"text": texte, "model_id": modele, "language_code": "fr", "voice_settings": reglages}
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{voix}/with-timestamps?output_format=mp3_44100_128"
     entetes = {"xi-api-key": os.environ["ELEVENLABS_API_KEY"], "content-type": "application/json"}
     r = requests.post(url, headers=entetes, json=corps, timeout=300)
@@ -153,17 +163,23 @@ def espeak(texte: str, sortie: str) -> list:
 
 
 def generer(texte: str, sortie: str) -> list:
+    global MOTEUR
     if os.environ.get("ELEVENLABS_API_KEY"):
         print("[voix] ElevenLabs")
         try:
-            return elevenlabs(texte, sortie)
+            mots = elevenlabs(texte, sortie)
+            MOTEUR = f"ElevenLabs ({os.environ.get('VOIX_ELEVENLABS', 'j1qkMM79X5JLC4ZM86vA')}, {os.environ.get('MODELE_VOIX', 'eleven_multilingual_v2')}, {os.environ.get('REGLAGE_VOIX', 'expressif')})"
+            return mots
         except Exception as e:  # noqa: BLE001
             print(f"[voix] ⚠️ ElevenLabs a échoué, bascule sur la voix gratuite edge-tts : {e}")
     if os.environ.get("VOIX_TEST") != "espeak":
         try:
-            print("[voix] edge-tts (pas de clé ElevenLabs)")
-            return edge(texte, sortie)
+            print("[voix] edge-tts")
+            mots = edge(texte, sortie)
+            MOTEUR = "voix gratuite edge-tts (ElevenLabs indisponible)"
+            return mots
         except Exception as e:  # noqa: BLE001
             print(f"[voix] edge-tts indisponible : {e}")
     print("[voix] espeak (voix de test)")
+    MOTEUR = "voix robot de test (espeak)"
     return espeak(texte, sortie)

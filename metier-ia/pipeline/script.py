@@ -9,6 +9,10 @@ SYSTEME = f"""Tu écris des scripts de vidéos TikTok verticales en français, f
 Le spectateur EST le personnage : tout est raconté à la 2ᵉ personne (« tu »). Il doit se reconnaître dès la 1ʳᵉ seconde.
 
 STYLE DE NARRATION (voix off jeune, rythmée, comme un créateur TikTok)
+- ÉCRIT POUR L'ORAL (une voix de synthèse lit le texte, la ponctuation guide l'intonation) :
+  questions qui montent (« Tes journées ? »), exclamations sur les moments forts (« Et là, surprise ! »),
+  points de suspension pour le suspense (« Mais un matin… »), virgules pour respirer. Pas de parenthèses, pas de tirets,
+  pas d'abréviations ni de sigles obscurs (écris « l'I.A. » → « l'IA », « FMI » est ok). Varie la longueur des phrases.
 - Phrases très courtes, concrètes, du quotidien du métier (outils, gestes, collègues, client, patron).
 - Accroche choc dans les 2 premières secondes : « Tu es {{métier}}. Voilà ce que l'IA va faire à ta carrière. » (varie la formule).
 - Un compteur avance : tu commences à 25 ans en 2025, puis on saute d'année en année jusqu'à 2035 (âge 35).

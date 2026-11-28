@@ -1,0 +1,72 @@
+name: Vidéo « Ton métier face à l'IA »
+
+on:
+  workflow_dispatch:
+    inputs:
+      metier:
+        description: "Forcer un métier (laisser vide = au hasard dans data/sujets.txt)"
+        required: false
+        default: ""
+  schedule:
+    - cron: "41 6 * * *"
+    - cron: "23 16 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: metier-ia
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: metier-ia/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer
+        run: |
+          npm ci --no-audit --no-fund
+          pip install requests numpy edge-tts
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Fabriquer la vidéo
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          VOIX_ELEVENLABS: ${{ vars.VOIX_ELEVENLABS }}
+          MODELE_VOIX: ${{ vars.MODELE_VOIX }}
+          MODELE_CLAUDE: ${{ vars.MODELE_CLAUDE }}
+          MUSIQUE: ${{ vars.MUSIQUE }}
+        run: |
+          if [ -z "$VOIX_ELEVENLABS" ]; then unset VOIX_ELEVENLABS; fi
+          if [ -z "$MODELE_VOIX" ]; then unset MODELE_VOIX; fi
+          if [ -z "$MODELE_CLAUDE" ]; then unset MODELE_CLAUDE; fi
+          if [ -z "$MUSIQUE" ]; then unset MUSIQUE; fi
+          if [ -n "${{ github.event.inputs.metier }}" ]; then
+            python pipeline/main.py --metier "${{ github.event.inputs.metier }}"
+          else
+            python pipeline/main.py
+          fi
+      - name: Garder la vidéo 7 jours
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-metier-ia
+          path: metier-ia/sortie/
+          retention-days: 7
+      - name: Enregistrer l'historique
+        if: success()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data/historique.txt data/sujets.txt
+          git diff --cached --quiet || (git commit -m "Historique : nouvelle vidéo métier IA" && git pull --rebase && git push)

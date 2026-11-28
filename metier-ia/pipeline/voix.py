@@ -155,7 +155,10 @@ def espeak(texte: str, sortie: str) -> list:
 def generer(texte: str, sortie: str) -> list:
     if os.environ.get("ELEVENLABS_API_KEY"):
         print("[voix] ElevenLabs")
-        return elevenlabs(texte, sortie)
+        try:
+            return elevenlabs(texte, sortie)
+        except Exception as e:  # noqa: BLE001
+            print(f"[voix] ⚠️ ElevenLabs a échoué, bascule sur la voix gratuite edge-tts : {e}")
     if os.environ.get("VOIX_TEST") != "espeak":
         try:
             print("[voix] edge-tts (pas de clé ElevenLabs)")

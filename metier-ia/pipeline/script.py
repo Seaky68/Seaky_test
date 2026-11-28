@@ -75,7 +75,10 @@ def ecrire(metier: str, deja: list[str]) -> dict:
 VERIF = """Tu es vérificateur de faits pour des vidéos TikTok en français sur l'IA et l'emploi.
 On te donne un script JSON. Vérifie :
 1. Chaque chiffre des cartes et du texte : est-il réel, correctement attribué à sa source et à la bonne année ? (FMI 2024 : ~40 % des emplois exposés dans le monde, ~60 % dans les économies avancées ; OCDE 2023 : 27 % des emplois dans des professions à fort risque ; WEF Future of Jobs 2025 : 170 M créés / 92 M supprimés d'ici 2030 ; OIT 2025 : 1 emploi sur 4 exposé à l'IA générative ; Goldman Sachs 2023 : 300 M d'emplois à temps plein exposés.)
-2. Aucun fait présenté comme certain pour 2027-2035 (ce sont des projections, "projection": true).
+2. Les scènes 2027-2035 ont "projection": true : l'écran affiche déjà « PROJECTION ». La narration de ces scènes peut donc rester
+   affirmative et vivante (« Tu finis à dix-sept heures. ») : NE LA METS PAS au conditionnel et n'ajoute pas de « peut-être ».
+   Ne corrige que les CHIFFRES présentés à tort comme constatés en 2027-2035 (ex. « selon l'OCDE » suffit pour un chiffre de 2023).
+   Ne touche pas à l'accroche de la scène 1 (« Voilà ce que l'IA va faire à ta carrière » est accepté).
 3. Les descriptions du métier sont réalistes, sans affirmation qu'un métier va disparaître.
 4. Le texte lu écrit les nombres en lettres ; chaque "mot" de carte/succès/bulle apparaît bien dans le "texte" de sa scène.
 5. Les champs respectent les valeurs autorisées.

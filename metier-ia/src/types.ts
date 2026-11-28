@@ -28,6 +28,7 @@ export type Scene = {
   decor: string;
   nuit?: boolean;
   age?: number;
+  compteur?: string; // libellé du compteur (ÂGE, JOUR, HEURE…)
   annee?: string;
   badge?: string; // pastille verte (ex. « 2030 · PROJECTION »)
   etiquette?: string; // pastille rouge (ex. « MÉTIER : COMPTABLE »)

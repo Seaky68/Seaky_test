@@ -1,4 +1,27 @@
-# « Ton métier face à l'IA » : vidéos automatiques (dossier `metier-ia`)
+# « Ta vie si… » : vidéos automatiques (dossier `metier-ia`)
+
+4 formats qui tournent automatiquement, une vidéo après l'autre :
+| Format | Code | Exemple | Compteur |
+|---|---|---|---|
+| Ton métier face à l'IA | `metier-ia` | « Tu es comptable… » | ÂGE 25 → 35 (2025 → 2035) |
+| Ta vie selon ton salaire | `salaire` | « Tu gagnes le SMIC… » | ÂGE 25 → 65 |
+| Ta vie si tu arrêtes… | `arrete` | « Tu arrêtes la cigarette… » | MINUTE → HEURE → JOUR → AN |
+| Ta vie si tu épargnes… | `epargne` | « 50 € par mois dès 20 ans… » | ÂGE départ → 65 |
+
+Pour l'épargne, les montants sont **calculés exactement par le programme** (intérêts composés), et Claude ne fait que les raconter.
+Pour la santé et l'argent, Claude utilise une banque de chiffres sourcés (Tabac info service, INSEE, service-public.fr…),
+et un deuxième passage vérifie tout.
+
+## Choisir les formats
+- Par défaut, la rotation suit l'ordre métier IA → salaire → arrêter → épargne.
+- Variable `ROTATION` : la liste des formats actifs, séparés par des virgules. Exemple : `metier-ia,arrete` pour n'alterner qu'entre ces deux-là.
+- Lancement manuel : dans **Run workflow**, choisis le format et, si tu veux, un sujet précis.
+- Les sujets de chaque format sont dans `data/sujets/` (un fichier par format). Ajoute ou retire des lignes librement.
+  Pour l'épargne, chaque ligne s'écrit `montant|âge de départ|taux` (ex. `100|20,30|5` compare un départ à 20 et à 30 ans).
+
+---
+
+Détails du format « Ton métier face à l'IA » :
 
 Une vidéo TikTok verticale de 60 à 70 secondes dans le style de ta vidéo de référence. Le spectateur suit **sa propre carrière**
 de 2025 (25 ans) à 2035 (35 ans), avec un compteur d'âge, l'année, des cartes de chiffres sourcés, des « succès débloqués »
@@ -6,7 +29,7 @@ façon jeu vidéo, un robot IA (gentil ou menaçant) et des sous-titres où le m
 La vidéo terminée arrive **sur Telegram**, comme pour tes autres projets.
 
 ## Ce que fait le programme
-1. Il choisit un métier dans `data/sujets.txt`. Quand la liste est épuisée, Claude en propose de nouveaux.
+1. Il choisit le format suivant dans la rotation, puis un sujet dans `data/sujets/`. Quand une liste est épuisée, Claude en propose de nouveaux.
 2. Claude écrit le script et la mise en scène, puis **un deuxième passage vérifie les chiffres**. Les cartes n'utilisent
    que des chiffres réels et sourcés (FMI, OCDE, OIT, Forum économique mondial…). À partir de 2027, l'écran affiche « PROJECTION ».
 3. **ElevenLabs** (en direct, sans fal.ai) lit le texte. Chaque mot est minuté pour caler les sous-titres et les animations.
@@ -61,14 +84,14 @@ La légende de chaque vidéo sur Telegram indique aussi la voix réellement util
 - Sans clé ElevenLabs, le programme bascule sur la voix gratuite edge-tts (Remy).
 
 ## Fichiers utiles
-- `data/sujets.txt` : la liste des métiers (un par ligne). Ajoute ou retire ce que tu veux.
+- `data/sujets/` : les listes de sujets, un fichier par format.
 - `data/historique.txt` : les métiers déjà publiés, mis à jour automatiquement.
-- `data/demo.json` : un script complet d'exemple (comptable). Pour tester sans Claude : `python pipeline/main.py --demo data/demo.json`.
+- `data/demo*.json` : un script d'exemple par format. Pour tester sans Claude : `python pipeline/main.py --demo data/demo_epargne.json`.
 - `src/` : le moteur d'animation (décors, personnages, robot, cartes, sous-titres).
 - `pipeline/` : script Claude, vérification, voix, sons, plan d'animation, envoi Telegram.
 
 ## Décors disponibles
-bureau, open_space, reunion, rue, agence, appartement (jour ou nuit), serveurs, formation, magasin, hopital, usine, chantier, plage.
+bureau, open_space, reunion, rue, agence, appartement (jour ou nuit), villa (piscine), serveurs, formation, magasin, hopital, usine, chantier, plage.
 
 ## Conseil TikTok
 Active l'étiquette « contenu généré par IA » à la publication, comme sur la vidéo de référence.

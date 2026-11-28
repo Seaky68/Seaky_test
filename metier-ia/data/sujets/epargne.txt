@@ -1,0 +1,14 @@
+# Format : montant mensuel|âge(s) de départ séparés par une virgule|taux annuel en %|libellé facultatif
+# Les montants de la vidéo sont calculés exactement par le programme (Claude ne fait pas les calculs).
+50|20|5
+100|20,30|5
+20|18|5
+300|25|5
+200|30|5
+90|25|5|ton café du matin
+150|20,35|5
+30|16|4|ton argent de poche
+500|35|5
+75|25|3
+1000|30|5
+100|40|5

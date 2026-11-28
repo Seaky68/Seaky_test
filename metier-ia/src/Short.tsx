@@ -107,7 +107,7 @@ const Scene: React.FC<{ s: SceneT; perso: Apparence; precedente?: SceneT; index:
       {s.confettis && <Confettis debut={o} />}
       {echec && depuis(tSucces) >= 0 && depuis(tSucces) < 10 && <AbsoluteFill style={{ background: C.rouge, opacity: 0.25 * (1 - depuis(tSucces) / 10) }} />}
       {!echec && depuis(tSucces) >= 0 && depuis(tSucces) < 8 && <AbsoluteFill style={{ background: '#fff', opacity: 0.35 * (1 - depuis(tSucces) / 8) }} />}
-      {s.age !== undefined && <PastilleAge age={s.age} de={precedente?.age} debut={precedente?.age === s.age ? -30 : o} />}
+      {s.age !== undefined && <PastilleAge age={s.age} label={s.compteur || 'ÂGE'} de={(precedente?.compteur || 'ÂGE') === (s.compteur || 'ÂGE') ? precedente?.age : undefined} debut={precedente?.age === s.age && precedente?.compteur === s.compteur ? -30 : o} />}
       {s.badge && <PastilleVerte texte={s.badge} debut={precedente?.badge === s.badge ? -30 : o} />}
       {s.etiquette && <Etiquette texte={s.etiquette} debut={o} />}
       {s.carte && <Carte c={{ ...s.carte, debut: rel(s.carte.debut) + o }} />}

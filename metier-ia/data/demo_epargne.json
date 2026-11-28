@@ -1,0 +1,21 @@
+{
+  "format": "epargne", "sujet": "50 € par mois dès 20 ans",
+  "titre": "50 € par mois dès 20 ans", "legende": "50 € par mois dès tes 20 ans… voilà ce que ça donne à 65 ans. Tu commences quand ?",
+  "hashtags": ["#epargne", "#argent", "#finance", "#investir", "#pourtoi"],
+  "perso": {"peau": "#f1c27d", "cheveux": "#7a4b2a", "haut": "#2a9d8f", "bas": "#3d405b", "coiffure": "long", "tenue": "tshirt", "lunettes": false, "barbe": false},
+  "scenes": [
+    {"texte": "Tu as vingt ans. Tu mets cinquante euros de côté par mois. Regarde.", "decor": "appartement", "age": 20, "humeur": "content", "action": "idle", "etiquette": "50 € PAR MOIS"},
+    {"texte": "Le premier mois, c'est dur. Pas de resto, pas de soldes…", "decor": "magasin", "age": 20, "humeur": "inquiet", "action": "reflechit", "tableau": "SOLDES -50%", "bulle": {"texte": "NON… PAS CETTE FOIS", "mot": "soldes"}},
+    {"texte": "Cinq ans plus tard ? Trois mille quatre cents euros. Pas mal !", "decor": "bureau", "age": 25, "humeur": "surpris", "action": "idle", "carte": {"titre": "TON ÉPARGNE À 25 ANS", "valeur": "3 400 €", "note": "hypothèse : 5 % par an, hors inflation et impôts", "mot": "trois"}},
+    {"texte": "Tes amis ont tout dépensé. Toi, tu tiens bon.", "decor": "rue", "age": 27, "humeur": "fier", "action": "marche", "collegues": 2, "succes": {"titre": "5 ANS SANS CRAQUER", "mot": "tiens"}},
+    {"texte": "Et puis, la voiture tombe en panne. Tu pioches dedans…", "decor": "rue", "nuit": true, "age": 29, "humeur": "triste", "action": "assis_triste", "succes": {"titre": "IMPRÉVU", "echec": true, "mot": "panne"}},
+    {"texte": "Mais tu repars. Cinquante euros, chaque mois.", "decor": "appartement", "age": 30, "humeur": "content", "action": "tape"},
+    {"texte": "Quarante ans. Tu as versé douze mille euros… et tu en as plus de vingt mille.", "decor": "reunion", "age": 40, "humeur": "surpris", "action": "idle", "carte": {"style": "duel", "titre": "À 40 ANS", "valeur": "", "gauche": {"label": "VERSÉ", "valeur": "12 000 €"}, "droite": {"label": "CAPITAL", "valeur": "20 552 €"}, "note": "hypothèse : 5 % par an, intérêts réinvestis", "mot": "vingt"}},
+    {"texte": "C'est l'effet boule de neige. Tes intérêts rapportent des intérêts.", "decor": "reunion", "age": 45, "humeur": "fier", "action": "reflechit", "tableau": "BOULE DE NEIGE"},
+    {"texte": "Attention, ce rendement n'est jamais garanti. Ça peut monter, ou baisser.", "decor": "bureau", "age": 50, "humeur": "inquiet", "action": "idle"},
+    {"texte": "Soixante-cinq ans. Tu as versé vingt-sept mille euros.", "decor": "plage", "age": 65, "humeur": "neutre", "action": "idle"},
+    {"texte": "Et ton épargne vaut plus de cent mille euros !", "decor": "plage", "age": 65, "humeur": "fier", "action": "celebre", "confettis": true, "carte": {"titre": "TON ÉPARGNE À 65 ANS", "valeur": "101 322 €", "note": "contre 27 000 € sous le matelas (hypothèse 5 %/an)", "mot": "cent"}},
+    {"texte": "Juste cinquante euros par mois. Et toi, tu commences quand ?", "decor": "villa", "age": 65, "humeur": "content", "action": "idle", "bulle": {"texte": "ET TOI ?", "mot": "toi"}}
+  ],
+  "sources": ["Simulation : 50 €/mois, 5 % par an, capitalisation mensuelle"]
+}

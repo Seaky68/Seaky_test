@@ -18,8 +18,9 @@ import plan as planif  # noqa: E402
 import sons  # noqa: E402
 import voix  # noqa: E402
 
-SUJETS = os.path.join(RACINE, "data", "sujets.txt")
+DOSSIER_SUJETS = os.path.join(RACINE, "data", "sujets")
 HISTO = os.path.join(RACINE, "data", "historique.txt")
+ORDRE = ["metier-ia", "salaire", "arrete", "epargne"]
 
 
 def lignes(p):
@@ -28,18 +29,47 @@ def lignes(p):
     return [l.strip() for l in open(p, encoding="utf-8") if l.strip() and not l.startswith("#")]
 
 
-def choisir_metier() -> str:
-    faits = {l.lower() for l in lignes(HISTO)}
-    restants = [m for m in lignes(SUJETS) if m.lower() not in faits]
-    if not restants:
-        from claude import appeler_json
-        rep = appeler_json("Tu proposes des métiers courants en France pour des vidéos TikTok sur l'IA et l'emploi. Réponds en JSON.",
-                           f"Donne 25 nouveaux métiers très courants (que beaucoup de gens exercent), absents de cette liste : {', '.join(sorted(faits))}. "
-                           'Format : {"metiers": ["..."]}')
-        restants = rep["metiers"]
-        with open(SUJETS, "a", encoding="utf-8") as fh:
-            fh.write("\n" + "\n".join(restants) + "\n")
-    return random.choice(restants[:8])
+def historique() -> list[tuple[str, str]]:
+    """[(format, sujet)] ; les anciennes lignes sans format sont des métiers."""
+    res = []
+    for l in lignes(HISTO):
+        fmt, _, suj = l.partition("|") if l.split("|")[0] in ORDRE else ("metier-ia", "", l)
+        res.append((fmt, suj))
+    return res
+
+
+def choisir_format() -> str:
+    voulu = os.environ.get("FORMAT", "auto")
+    if voulu in ORDRE:
+        return voulu
+    actifs = [f for f in os.environ.get("ROTATION", ",".join(ORDRE)).split(",") if f in ORDRE] or ORDRE
+    h = historique()
+    if not h or h[-1][0] not in actifs:
+        return actifs[0]
+    return actifs[(actifs.index(h[-1][0]) + 1) % len(actifs)]
+
+
+def choisir_sujet(fmt: str) -> str:
+    fichier = os.path.join(DOSSIER_SUJETS, f"{fmt}.txt")
+    faits = {s.lower() for f, s in historique() if f == fmt}
+    restants = [m for m in lignes(fichier) if m.lower() not in faits]
+    if restants:
+        return random.choice(restants[:8])
+    if fmt == "epargne":  # nouvelle combinaison au hasard
+        return f"{random.choice([20, 30, 50, 75, 100, 150, 200, 300])}|{random.choice([18, 20, 25, 30, 35])}|{random.choice([3, 4, 5])}"
+    from claude import appeler_json
+    consignes = {
+        "metier-ia": "des métiers très courants en France (que beaucoup de gens exercent)",
+        "salaire": "des situations de salaire ou des comparaisons de niveaux de vie en France (ex. « Ta vie au SMIC à Lyon »)",
+        "arrete": "des habitudes du quotidien qu'on peut arrêter (pas de régime, pas de poids), ex. « le scroll au lit »",
+    }[fmt]
+    rep = appeler_json("Tu proposes des sujets de vidéos TikTok. Réponds en JSON.",
+                       f"Donne 20 nouveaux sujets : {consignes}, absents de cette liste : {', '.join(sorted(faits))}. "
+                       'Format : {"sujets": ["..."]}')
+    nouveaux = rep["sujets"]
+    with open(fichier, "a", encoding="utf-8") as fh:
+        fh.write("\n" + "\n".join(nouveaux) + "\n")
+    return random.choice(nouveaux[:8])
 
 
 def telegram(video: str, legende: str):
@@ -60,7 +90,8 @@ def telegram(video: str, legende: str):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--demo", help="script JSON déjà écrit (saute Claude)")
-    ap.add_argument("--metier", help="forcer un métier")
+    ap.add_argument("--format", help="metier-ia | salaire | arrete | epargne (sinon rotation automatique)")
+    ap.add_argument("--sujet", "--metier", dest="sujet", help="forcer un sujet")
     args = ap.parse_args()
 
     ident = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -70,15 +101,22 @@ def main():
     os.makedirs(sortie, exist_ok=True)
 
     # 1. Script
-    metier = None
+    sujet = None
+    from script import FORMATS
     if args.demo:
         script = json.load(open(args.demo, encoding="utf-8"))
-        print(f"[script] démo : {script['metier']}")
+        script.setdefault("format", "metier-ia")
+        script.setdefault("sujet", script.get("metier", "démo"))
+        fmt = script["format"]
+        print(f"[script] démo : {script['sujet']}")
     else:
         from script import ecrire, verifier
-        metier = args.metier or choisir_metier()
-        print(f"[script] métier : {metier}")
-        script = ecrire(metier, lignes(HISTO))
+        if args.format:
+            os.environ["FORMAT"] = args.format
+        fmt = choisir_format()
+        sujet = args.sujet or choisir_sujet(fmt)
+        print(f"[script] format : {fmt} | sujet : {sujet}")
+        script = ecrire(fmt, sujet, [s for f, s in historique() if f == fmt])
         script = verifier(script)
     json.dump(script, open(os.path.join(sortie, "script.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
@@ -125,14 +163,17 @@ def main():
     legende = f"{script.get('legende', '')}\n\n{' '.join(script.get('hashtags', []))}"
     if sources:
         legende += "\n\nSources : " + " ; ".join(s.split(':')[0] for s in sources)[:300]
-    legende += "\n(Années 2027+ : projection imaginée)"
+    if any(sc.get("projection") for sc in script["scenes"]):
+        legende += "\n(Années futures : projection imaginée)"
+    if fmt == "epargne":
+        legende += "\nCeci n'est pas un conseil financier : rendement hypothétique, non garanti."
     open(os.path.join(sortie, "legende.txt"), "w", encoding="utf-8").write(legende)
     print(legende)
-    telegram(video, f"🤖 {script['metier']}\n🎙️ {voix.MOTEUR}\n\n{legende}")
+    telegram(video, f"🎬 {FORMATS[fmt]['nom']} : {script.get('sujet')}\n🎙️ {voix.MOTEUR}\n\n{legende}")
 
     if not args.demo:
         with open(HISTO, "a", encoding="utf-8") as fh:
-            fh.write((metier or script["metier"]) + "\n")
+            fh.write(f"{fmt}|{sujet}\n")
     shutil.rmtree(dossier_pub, ignore_errors=True)
     print(f"[ok] {video}")
 

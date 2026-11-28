@@ -1,0 +1,21 @@
+{
+  "format": "arrete", "sujet": "la cigarette",
+  "titre": "Tu arrêtes la cigarette", "legende": "Tu arrêtes la cigarette aujourd'hui. Voilà ce qui se passe dans ton corps… Tu tiendrais combien de temps ?",
+  "hashtags": ["#tabac", "#arreterdefumer", "#motivation", "#santé", "#pourtoi"],
+  "perso": {"peau": "#c68642", "cheveux": "#111111", "haut": "#ef6f5e", "bas": "#2d3142", "coiffure": "court", "tenue": "tshirt", "lunettes": false, "barbe": true},
+  "scenes": [
+    {"texte": "Tu arrêtes la cigarette. Aujourd'hui. Voilà ce qui se passe.", "decor": "appartement", "age": 0, "compteur_label": "MINUTE", "humeur": "neutre", "action": "idle", "etiquette": "DERNIÈRE CIGARETTE"},
+    {"texte": "Vingt minutes. Ton cœur ralentit déjà.", "decor": "appartement", "age": 20, "compteur_label": "MINUTE", "humeur": "surpris", "action": "idle", "carte": {"titre": "APRÈS 20 MINUTES", "valeur": "NORMAUX", "note": "pression artérielle et pouls normaux (Tabac info service)", "mot": "cœur"}},
+    {"texte": "Huit heures. Ton sang respire mieux. Mais l'envie arrive…", "decor": "bureau", "age": 8, "compteur_label": "HEURE", "humeur": "inquiet", "action": "reflechit", "carte": {"titre": "APRÈS 8 HEURES", "valeur": "- 50 %", "note": "monoxyde de carbone divisé par deux (Tabac info service)", "mot": "sang"}},
+    {"texte": "Ta pause clope ? Tu la passes avec un café.", "decor": "rue", "age": 1, "compteur_label": "JOUR", "humeur": "neutre", "action": "idle", "collegues": 2, "bulle": {"texte": "NON MERCI !", "mot": "café"}},
+    {"texte": "Deux jours. Le goût revient ! Ton plat préféré a une autre saveur.", "decor": "appartement", "age": 2, "compteur_label": "JOUR", "humeur": "fier", "action": "saute", "succes": {"titre": "GOÛT RETROUVÉ", "mot": "goût"}},
+    {"texte": "Trois jours. Le manque est au maximum. C'est le moment le plus dur.", "decor": "appartement", "nuit": true, "age": 3, "compteur_label": "JOUR", "humeur": "triste", "action": "assis_triste", "succes": {"titre": "ENVIE TRÈS FORTE", "echec": true, "mot": "manque"}},
+    {"texte": "Tu tiens bon. Et tu peux te faire aider, au trente-neuf quatre-vingt-neuf.", "decor": "hopital", "age": 4, "compteur_label": "JOUR", "humeur": "content", "action": "idle", "tableau": "39 89"},
+    {"texte": "Trois mois. Tu tousses moins, tu montes les escaliers sans souffler.", "decor": "rue", "age": 3, "compteur_label": "MOIS", "humeur": "content", "action": "marche"},
+    {"texte": "Et ton portefeuille ? Un paquet par jour à douze euros…", "decor": "magasin", "age": 1, "compteur_label": "AN", "humeur": "surpris", "action": "idle", "carte": {"titre": "ÉCONOMISÉ EN 1 AN", "valeur": "4 380 €", "note": "hypothèse : 1 paquet à 12 € par jour × 365 jours", "mot": "portefeuille"}},
+    {"texte": "Un an. Ton risque d'infarctus est divisé par deux !", "decor": "plage", "age": 1, "compteur_label": "AN", "humeur": "fier", "action": "celebre", "confettis": true, "succes": {"titre": "1 AN SANS FUMER", "mot": "infarctus"}},
+    {"texte": "Quinze ans. Ton espérance de vie rejoint celle d'un non-fumeur.", "decor": "villa", "age": 15, "compteur_label": "AN", "humeur": "content", "action": "idle", "collegues": 2},
+    {"texte": "Et toi, tu tiendrais combien de temps ? Dis-le en commentaire.", "decor": "rue", "age": 15, "compteur_label": "AN", "humeur": "content", "action": "idle", "bulle": {"texte": "ET TOI ?", "mot": "toi"}}
+  ],
+  "sources": ["Tabac info service : les bénéfices de l'arrêt", "Calcul : 12 € × 365 jours"]
+}

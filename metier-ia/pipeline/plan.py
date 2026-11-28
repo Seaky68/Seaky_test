@@ -3,7 +3,7 @@ import re
 import unicodedata
 
 FPS = 30
-DECORS = {"bureau", "open_space", "reunion", "rue", "agence", "appartement", "serveurs", "formation", "magasin", "hopital", "usine", "chantier", "plage"}
+DECORS = {"bureau", "villa", "open_space", "reunion", "rue", "agence", "appartement", "serveurs", "formation", "magasin", "hopital", "usine", "chantier", "plage"}
 HUMEURS = {"content", "neutre", "triste", "surpris", "inquiet", "fier"}
 ACTIONS = {"idle", "marche", "saute", "tape", "celebre", "choque", "reflechit", "assis_triste"}
 ROBOTS = {"aucun", "aide", "menace", "remplace"}
@@ -70,6 +70,7 @@ def construire(script: dict, mots: list, audio: str | None):
         }
         if sc.get("age") is not None:
             s["age"] = int(sc["age"])
+            s["compteur"] = str(sc.get("compteur_label") or script.get("compteur") or "ÂGE").upper()[:10]
         if badge:
             s["badge"] = badge
         for cle in ("tableau", "etiquette"):

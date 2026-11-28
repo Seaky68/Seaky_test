@@ -1,0 +1,21 @@
+{
+  "format": "salaire", "sujet": "Ta vie au SMIC",
+  "titre": "Ta vie au SMIC", "legende": "Tu gagnes le SMIC. Voilà ta vie, de 25 à 65 ans. Tu te reconnais ?",
+  "hashtags": ["#smic", "#salaire", "#argent", "#budget", "#pourtoi"],
+  "perso": {"peau": "#e0ac69", "cheveux": "#4a2f1d", "haut": "#8e5bd0", "bas": "#2d3142", "coiffure": "chignon", "tenue": "tablier", "lunettes": false, "barbe": false},
+  "scenes": [
+    {"texte": "Tu gagnes le SMIC. Voilà à quoi ressemble ta vie.", "decor": "magasin", "age": 25, "humeur": "neutre", "action": "tape", "etiquette": "SALAIRE : SMIC"},
+    {"texte": "Chaque mois, environ mille quatre cents euros net sur ton compte.", "decor": "magasin", "age": 25, "humeur": "neutre", "action": "idle", "carte": {"titre": "SMIC NET PAR MOIS", "valeur": "1 426 €", "note": "environ, 35 h par semaine, au 1er janvier 2025 (service-public.fr)", "mot": "mille"}},
+    {"texte": "Le loyer part en premier. Il en reste… pas beaucoup.", "decor": "appartement", "age": 25, "humeur": "inquiet", "action": "reflechit", "carte": {"style": "duel", "titre": "TON MOIS (EXEMPLE)", "valeur": "", "gauche": {"label": "LOYER", "valeur": "650 €"}, "droite": {"label": "IL RESTE", "valeur": "776 €"}, "note": "exemple de loyer, varie beaucoup selon la ville", "mot": "loyer"}},
+    {"texte": "Courses, essence, téléphone. Le quinze du mois, tu comptes déjà.", "decor": "magasin", "age": 26, "humeur": "inquiet", "action": "idle", "tableau": "CAISSE"},
+    {"texte": "Mais tu as tes victoires. Ton premier vrai canapé !", "decor": "appartement", "age": 28, "humeur": "fier", "action": "celebre", "succes": {"titre": "CANAPÉ ACHETÉ", "mot": "canapé"}},
+    {"texte": "Les vacances ? Une semaine chez ta cousine, à la mer.", "decor": "plage", "age": 30, "humeur": "content", "action": "saute", "collegues": 1},
+    {"texte": "Et puis, la machine à laver lâche. En plein mois de novembre.", "decor": "appartement", "nuit": true, "age": 33, "humeur": "triste", "action": "assis_triste", "succes": {"titre": "IMPRÉVU", "echec": true, "mot": "lâche"}},
+    {"texte": "Pour comparer, le salaire médian en France, c'est environ deux mille cent euros.", "decor": "rue", "age": 35, "humeur": "surpris", "action": "idle", "carte": {"titre": "SALAIRE NET MÉDIAN", "valeur": "2 183 €", "note": "environ, secteur privé, temps plein, en 2023 (INSEE)", "mot": "médian"}},
+    {"texte": "Alors tu te formes, le soir. Pour viser plus haut.", "decor": "formation", "age": 38, "humeur": "content", "action": "tape", "tableau": "FORMATION"},
+    {"texte": "Quarante-cinq ans. Tu deviens responsable de rayon !", "decor": "magasin", "age": 45, "humeur": "fier", "action": "celebre", "confettis": true, "succes": {"titre": "PROMOTION", "mot": "responsable"}},
+    {"texte": "Soixante-cinq ans. Pas de villa. Mais une vie que tu as construite.", "decor": "plage", "age": 65, "humeur": "content", "action": "idle", "collegues": 2},
+    {"texte": "Et toi, avec ton salaire, tu te reconnais ? Dis-le en commentaire.", "decor": "rue", "age": 65, "humeur": "content", "action": "idle", "bulle": {"texte": "ET TOI ?", "mot": "toi"}}
+  ],
+  "sources": ["service-public.fr : SMIC au 1er janvier 2025", "INSEE : salaires dans le secteur privé en 2023"]
+}

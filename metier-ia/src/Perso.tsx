@@ -34,7 +34,7 @@ function poses(action: Action, f: number) {
     case 'tape':
       bg = 35 + 6 * s(f * 1.3); bd = 35 + 6 * s(f * 1.3 + 2); bgCourt = true; bdCourt = true; tete = -3; break;
     case 'choque':
-      bg = 155; bd = 155; bgCourt = true; bdCourt = true; dx = 3 * s(f * 2.2); break;
+      bg = 135; bd = 135; bgCourt = true; bdCourt = true; dx = 3 * s(f * 2.2); break;
     case 'reflechit':
       bg = 12; bd = 150; bdCourt = true; tete = 6 + 2 * s(f / 12); break;
     case 'assis_triste':

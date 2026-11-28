@@ -484,9 +484,50 @@ const Plage: React.FC<P> = (p) => (
   </g>
 );
 
+
+const Palmier: React.FC<{ x: number; f: number }> = ({ x, f }) => (
+  <g>
+    <path d={`M ${x} ${SOL_Y + 10} Q ${x + 30} ${SOL_Y - 250} ${x - 10} ${SOL_Y - 500}`} stroke="#8a5a3b" strokeWidth={30} fill="none" strokeLinecap="round" />
+    <path d={`M ${x} ${SOL_Y + 10} Q ${x + 30} ${SOL_Y - 250} ${x - 10} ${SOL_Y - 500}`} stroke="#a8754f" strokeWidth={18} fill="none" strokeDasharray="10 16" />
+    <g transform={`translate(${x - 10} ${SOL_Y - 500}) rotate(${Math.sin(f / 22) * 3})`}>
+      {[-150, -110, -60, -20, 30, 70].map((a, i) => (
+        <path key={i} d="M 0 0 Q 90 -50 190 20 Q 90 -15 0 0 Z" fill={i % 2 ? '#4c9a5a' : '#5aa469'} stroke={T} strokeWidth={3} transform={`rotate(${a})`} />
+      ))}
+    </g>
+  </g>
+);
+
+const Villa: React.FC<P> = (p) => (
+  <g>
+    <Ciel {...p} />
+    {!p.nuit && <Soleil f={p.f} />}
+    <rect y={SOL_Y - 40} width={W} height={60} fill="#7fb77e" />
+    <g stroke={T} strokeWidth={4}>
+      <rect x={120} y={SOL_Y - 560} width={840} height={540} fill={p.nuit ? '#4a4f7a' : '#f7f4ee'} />
+      <rect x={80} y={SOL_Y - 600} width={520} height={48} fill={p.nuit ? '#3a3f66' : '#3d4352'} />
+      <rect x={560} y={SOL_Y - 380} width={440} height={40} fill={p.nuit ? '#3a3f66' : '#3d4352'} />
+      <rect x={170} y={SOL_Y - 520} width={380} height={230} fill={p.nuit ? '#ffd76a' : '#bfe3f7'} />
+      <rect x={170} y={SOL_Y - 250} width={380} height={230} fill={p.nuit ? '#ffd76a' : '#bfe3f7'} />
+      <rect x={620} y={SOL_Y - 300} width={150} height={280} fill={C.boisFonce} />
+      <rect x={800} y={SOL_Y - 300} width={130} height={140} fill={p.nuit ? '#ffd76a' : '#bfe3f7'} />
+    </g>
+    <g stroke="#fff" strokeWidth={6} opacity={0.6}><line x1={360} y1={SOL_Y - 520} x2={360} y2={SOL_Y - 290} /><line x1={360} y1={SOL_Y - 250} x2={360} y2={SOL_Y - 20} /></g>
+    <Palmier x={70} f={p.f} />
+    <Palmier x={1010} f={p.f + 30} />
+    <rect y={SOL_Y + 10} width={W} height={H - SOL_Y} fill="#e9e2d2" />
+    {Array.from({ length: 10 }).map((_, i) => <line key={i} x1={i * 120} y1={SOL_Y + 10} x2={i * 120 - 50} y2={H} stroke="rgba(0,0,0,0.06)" strokeWidth={3} />)}
+    <rect x={80} y={SOL_Y + 220} width={920} height={300} rx={20} fill="#4fb3e0" stroke={T} strokeWidth={5} />
+    {[0, 1, 2, 3, 4].map((i) => <path key={i} d={`M ${140 + i * 170 + 20 * Math.sin(p.f / 15 + i)} ${SOL_Y + 300 + (i % 2) * 90} q 25 -14 50 0 t 50 0`} stroke="#fff" strokeWidth={5} fill="none" opacity={0.75} />)}
+    <g transform={`translate(760 ${SOL_Y + 120})`} stroke={T} strokeWidth={3}>
+      <path d="M 0 0 L 160 0 L 200 -50 L 190 -56 L 152 -10 L 0 -10 Z" fill="#fff" />
+      <rect x={10} y={0} width={8} height={30} fill="#9aa6b8" /><rect x={142} y={0} width={8} height={30} fill="#9aa6b8" />
+    </g>
+  </g>
+);
+
 export const DECORS: Record<string, React.FC<P>> = {
   bureau: Bureau, open_space: OpenSpace, reunion: Reunion, rue: Rue, agence: Agence, appartement: Appartement,
-  serveurs: Serveurs, formation: Formation, magasin: Magasin, hopital: Hopital, usine: Usine, chantier: Chantier, plage: Plage,
+  villa: Villa, serveurs: Serveurs, formation: Formation, magasin: Magasin, hopital: Hopital, usine: Usine, chantier: Chantier, plage: Plage,
 };
 
 export const Decor: React.FC<{ nom: string } & P> = ({ nom, ...p }) => {

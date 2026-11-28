@@ -3,3 +3,4 @@ Caissier
 Traducteur
 salaire|Ta première paie : où part ton argent
 arrete|la cigarette
+epargne|100|20,30|5

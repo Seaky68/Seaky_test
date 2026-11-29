@@ -6,6 +6,7 @@ import { Robot } from './Robot';
 import { Bulle, Carte, Confettis, Etiquette, PastilleAge, PastilleVerte, SousTitres, Succes } from './Overlays';
 import { C, H, PIEDS_Y, W } from './theme';
 import { Binaire, Emote } from './Emotes';
+import { Effet, EmoteAction, ObjetScene } from './Effets';
 import type { Apparence, Plan, Scene as SceneT } from './types';
 
 // Polices intégrées en base64 : aucun chargement réseau, donc aucun blocage pendant le rendu
@@ -22,7 +23,9 @@ if (typeof document !== 'undefined') {
 
 const PEAUX = ['#8d5524', '#c68642', '#e0ac69', '#f1c27d', '#ffdbac', '#a0673c'];
 const HAUTS = ['#3a86ff', '#ef6f5e', '#2a9d8f', '#8e5bd0', '#f4a261', '#4caf50', '#e76f8e'];
-const COIFFURES: Apparence['coiffure'][] = ['court', 'long', 'chignon', 'boucle', 'court'];
+const COIFFURES: Apparence['coiffure'][] = ['queue', 'degrade', 'afro', 'frange', 'meche', 'long', 'boucle'];
+const TENUES: Apparence['tenue'][] = ['hoodie', 'tshirt', 'pull', 'chemise', 'tshirt'];
+const ACCESS: Apparence['accessoire'][] = ['aucun', 'casquette', 'boucles', 'aucun', 'ecouteurs', 'bonnet'];
 
 const figurant = (i: number): Apparence => ({
   peau: PEAUX[Math.floor(random(`p${i}`) * PEAUX.length)],
@@ -30,7 +33,9 @@ const figurant = (i: number): Apparence => ({
   haut: HAUTS[(i * 3 + 1) % HAUTS.length],
   bas: ['#2d3142', '#3d405b', '#4a4e69'][i % 3],
   coiffure: COIFFURES[i % COIFFURES.length],
-  tenue: i % 2 ? 'tshirt' : 'chemise',
+  tenue: TENUES[i % TENUES.length],
+  accessoire: ACCESS[(i * 2 + 1) % ACCESS.length],
+  chaussures: ['#e5383b', '#2b47c9', '#f1efe8', '#3b2a22'][i % 4],
   lunettes: i % 3 === 2,
 });
 
@@ -62,16 +67,24 @@ const Scene: React.FC<{ s: SceneT; perso: Apparence; precedente?: SceneT; index:
   const zoom = interpolate(f, [0, 8], [1.08, 1.0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic) })
     + interpolate(f, [8, dur], [0, 0.05], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
     + punch(tCarte) + punch(tSucces);
-  const derive = interpolate(f, [0, dur], index % 2 ? [-18, 18] : [18, -18], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const sx = secousse * Math.sin(f * 2.7), sy = secousse * Math.cos(f * 3.3);
+  const cam = s.camera ?? 'normal';
+  const amp = cam === 'travelling' ? 75 : 18;
+  const derive = interpolate(f, [0, dur], index % 2 ? [-amp, amp] : [amp, -amp], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const trem = cam === 'secousse' ? 4 : 0;
+  const sx = secousse * Math.sin(f * 2.7) + trem * Math.sin(f * 1.9), sy = secousse * Math.cos(f * 3.3) + trem * Math.cos(f * 2.3);
+  const zoomCam = cam === 'zoom_visage' ? interpolate(f, [0, 24], [0, 0.5], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.inOut(Easing.cubic) })
+    : cam === 'recul' ? interpolate(f, [0, 26], [0.55, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic) }) : 0;
 
   // --- Transition d'entrée (alterne : glissé rapide, zoom traversant, coupe sèche)
-  const type = index === 0 ? 'coupe' : ['glisse', 'zoom', 'coupe'][index % 3];
+  const type = index === 0 ? 'coupe' : ['glisse', 'cercle', 'zoom', 'rideau', 'flash', 'coupe'][index % 6];
   const p = o ? interpolate(brut, [0, o], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic) }) : 1;
   let entree: React.CSSProperties = {};
   if (type === 'glisse' && o) entree = { transform: `translateX(${(1 - p) * W}px)`, filter: p < 1 ? `blur(${(1 - p) * 14}px)` : undefined };
   else if (type === 'zoom' && o) entree = { transform: `scale(${1 + (1 - p) * 0.6})`, opacity: p, filter: p < 1 ? `blur(${(1 - p) * 10}px)` : undefined };
+  else if (type === 'cercle' && o) entree = { clipPath: `circle(${p * 120}% at 50% 58%)` };
+  else if (type === 'rideau' && o) entree = { clipPath: `inset(0 ${(1 - p) * 100}% 0 0)` };
   else if (o) entree = { opacity: brut >= o ? 1 : 0 };
+  const flashBlanc = type === 'flash' && o ? interpolate(brut, [o - 2, o + 10], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 0;
 
   // --- Placement et entrée des personnages
   const robot = s.robot && s.robot !== 'aucun' ? s.robot : null;
@@ -84,24 +97,34 @@ const Scene: React.FC<{ s: SceneT; perso: Apparence; precedente?: SceneT; index:
   const robotY = robot && (!precedente || precedente.robot !== s.robot)
     ? interpolate(f, [0, 18], [-700, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.back(1.4)) }) : 0;
   const posFig = robot ? [170, 40, 120] : [180, 900, 80];
+  const objets = s.objets ?? [];
+  const enMain = objets.find((ob) => ob.mode === 'main' && f >= ob.debut - s.debut);
+  const actionFig = action === 'celebre' ? 'saute' : ['applaudit', 'danse', 'tape'].includes(action) ? action : 'idle';
+  const origine = `${(px / W) * 100}% ${((PIEDS_Y - 420) / H) * 100}%`;
 
   return (
     <AbsoluteFill style={{ overflow: 'hidden', ...entree }}>
+      <AbsoluteFill style={{ transform: `scale(${1 + zoomCam})`, transformOrigin: origine }}>
       <AbsoluteFill style={{ transform: `translate(${derive + sx}px, ${sy}px) scale(${zoom})`, transformOrigin: '50% 62%' }}>
         <Decor nom={s.decor} f={f} nuit={s.nuit} tableau={s.tableau} />
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0 }}>
           {Array.from({ length: nb }).map((_, i) => (
             <Perso key={i} a={figurant(i)} humeur={humeur === 'triste' || humeur === 'inquiet' ? 'inquiet' : humeur === 'fier' ? 'content' : 'content'}
-              action={action === 'celebre' ? 'saute' : s.action === 'tape' ? 'tape' : 'idle'} f={f} decalage={i * 13}
+              action={actionFig as SceneT['action']} f={f} decalage={i * 13} retourne={posFig[i] > 540}
               x={posFig[i] + (nouveauDecor && index > 0 ? interpolate(f, [-O, 18 + i * 4], [i % 2 ? 400 : -400, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.quad) }) : 0)}
               y={PIEDS_Y - 40} echelle={0.82} />
           ))}
-          <Perso a={perso} humeur={humeur} action={action} f={f} x={px} y={PIEDS_Y} echelle={1.08} />
+          <Perso a={perso} humeur={humeur} action={action} f={f} x={px} y={PIEDS_Y} echelle={1.08} objetMain={enMain?.nom} />
           <Emote humeur={humeur} action={action} f={Math.max(0, f)} x={px + 20} y={PIEDS_Y - 610} />
+          <EmoteAction action={action} f={Math.max(0, f)} x={px} y={PIEDS_Y - 560} />
           {robot && <Robot mode={robot} f={f} x={790} y={PIEDS_Y + robotY} />}
           {robot === 'remplace' && <Binaire f={f} x={790} y={PIEDS_Y + robotY} />}
+          {objets.filter((ob) => ob.mode !== 'main').map((ob, i) => <ObjetScene key={i} nom={ob.nom} mode={ob.mode} d={f - (ob.debut - s.debut)} px={px} />)}
+          <Effet nom={s.effet} f={f} />
         </svg>
       </AbsoluteFill>
+      </AbsoluteFill>
+      {flashBlanc > 0 && <AbsoluteFill style={{ background: '#fff', opacity: flashBlanc }} />}
       {/* lumière douce et vignettage pour un rendu plus « fini » */}
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 40%, rgba(255,248,225,0.10) 0%, rgba(0,0,0,0) 60%), radial-gradient(ellipse 95% 75% at 50% 48%, rgba(0,0,0,0) 62%, rgba(20,18,40,0.32) 100%)' }} />
       {s.confettis && <Confettis debut={o} />}

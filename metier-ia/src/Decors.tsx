@@ -525,9 +525,298 @@ const Villa: React.FC<P> = (p) => (
   </g>
 );
 
+
+// ================= Nouveaux décors =================
+const Carrelage: React.FC<{ y: number; h: number; c1: string; c2: string }> = ({ y, h, c1, c2 }) => (
+  <g>
+    <rect x={0} y={y} width={W} height={h} fill={c1} />
+    {Array.from({ length: 8 }).map((_, r) => {
+      const y0 = y + r * r * 11 + r * 30, y1 = y + (r + 1) * (r + 1) * 11 + (r + 1) * 30;
+      return Array.from({ length: 12 }).map((_, c) => (r + c) % 2
+        ? <rect key={`${r}-${c}`} x={c * 100 - r * 8} y={y0} width={100} height={y1 - y0} fill={c2} /> : null);
+    })}
+    {Array.from({ length: 13 }).map((_, c) => <line key={c} x1={c * 100} y1={y} x2={c * 100 - 70} y2={y + h} stroke="rgba(0,0,0,0.06)" strokeWidth={3} />)}
+    <rect x={0} y={y} width={W} height={h} fill="url(#solgrad)" />
+  </g>
+);
+
+const Cuisine: React.FC<P> = ({ f, nuit }) => (
+  <g>
+    <MurInterieur couleur="#f3ead8" nuit={nuit} parquet={false} />
+    <Carrelage y={SOL_Y} h={H - SOL_Y} c1="#e7e0d3" c2="#ddd5c6" />
+    <FenetreVille x={380} y={360} w={320} h={300} nuit={nuit} />
+    <g stroke={T} strokeWidth={4}>
+      {[40, 230, 740, 900].map((x, i) => <g key={i}><rect x={x} y={300} width={i < 2 ? 180 : 150} height={200} rx={6} fill="#7fb7a8" /><circle cx={x + (i < 2 ? 160 : 130)} cy={400} r={7} fill="#f1efe8" /></g>)}
+    </g>
+    <rect x={0} y={760} width={W} height={200} fill="#ffffff" opacity={0.6} />
+    {Array.from({ length: 18 }).map((_, i) => <line key={i} x1={i * 60} y1={760} x2={i * 60} y2={960} stroke="#d6dde3" strokeWidth={2} />)}
+    {[0, 1, 2].map((i) => <g key={i} transform={`translate(${470 + i * 70} 560) rotate(${Math.sin(f / 30 + i) * 3})`}><line x1={0} y1={0} x2={0} y2={30} stroke={T} strokeWidth={3} /><circle cx={0} cy={60} r={30} fill={['#c0392b', '#7f8c8d', '#e67e22'][i]} stroke={T} strokeWidth={3} /></g>)}
+    <rect x={0} y={960} width={W} height={50} fill="#d9c8a9" stroke={T} strokeWidth={4} />
+    <rect x={0} y={1010} width={W} height={SOL_Y - 1010} fill="#7fb7a8" stroke={T} strokeWidth={4} />
+    {[60, 300, 540].map((x, i) => <rect key={i} x={x} y={1040} width={200} height={170} rx={6} fill="#8cc4b5" stroke={T} strokeWidth={3} />)}
+    <g stroke={T} strokeWidth={3}>
+      <rect x={80} y={930} width={180} height={34} rx={6} fill="#c9ced6" />
+      <path d="M 170 930 L 170 880 Q 170 860 200 860 L 210 860" fill="none" strokeWidth={8} />
+      <rect x={330} y={940} width={200} height={20} fill="#3d4352" />
+      {[380, 470].map((x, i) => <ellipse key={i} cx={x} cy={936} rx={34} ry={8} fill="#222" />)}
+      <path d="M 560 960 L 560 900 Q 600 870 640 900 L 640 960 Z" fill="#f4f1e8" />
+      {[0, 1].map((i) => <path key={i} d={`M ${590 + i * 16} 880 q 10 -14 0 -28 q -10 -14 0 -28`} stroke="#fff" strokeWidth={4} fill="none" opacity={0.5 + 0.4 * Math.sin(f / 7 + i)} />)}
+      <ellipse cx={700} cy={950} rx={60} ry={14} fill="#fff" />
+      {[[680, 930, C.rouge], [705, 925, C.or], [725, 935, '#4c9a5a']].map(([x, y, c], i) => <circle key={i} cx={x as number} cy={y as number} r={16} fill={c as string} />)}
+    </g>
+    <g stroke={T} strokeWidth={4}>
+      <rect x={810} y={560} width={230} height={SOL_Y - 560} rx={14} fill="#eef2f7" />
+      <line x1={810} y1={800} x2={1040} y2={800} />
+      <rect x={830} y={640} width={14} height={90} rx={6} fill="#9aa6b8" /><rect x={830} y={830} width={14} height={110} rx={6} fill="#9aa6b8" />
+      {[[900, 620, C.rouge], [960, 680, C.bleu], [920, 720, C.or]].map(([x, y, c], i) => <rect key={i} x={x as number} y={y as number} width={34} height={26} rx={5} fill={c as string} strokeWidth={2} />)}
+    </g>
+  </g>
+);
+
+const Chambre: React.FC<P> = ({ f, nuit, tableau }) => (
+  <g>
+    <rect width={W} height={SOL_Y} fill={nuit ? '#4f4c6b' : '#e8e1f0'} />
+    {Array.from({ length: 12 }).map((_, i) => <rect key={i} x={i * 90} y={0} width={45} height={SOL_Y} fill={nuit ? '#58557a' : '#efe9f5'} />)}
+    <rect y={SOL_Y} width={W} height={H - SOL_Y} fill={nuit ? '#6b5a4a' : '#cdb38f'} />
+    {Array.from({ length: 9 }).map((_, i) => <line key={i} x1={i * 135} y1={SOL_Y} x2={i * 135 - 60} y2={H} stroke="#b39672" strokeWidth={3} />)}
+    <FenetreVille x={600} y={380} w={340} h={380} nuit={nuit} />
+    <path d="M 570 360 Q 600 560 580 800 L 640 800 Q 620 560 640 360 Z M 970 360 Q 940 560 960 800 L 900 800 Q 920 560 900 360 Z" fill="#c96f9a" stroke={T} strokeWidth={3} />
+    <rect x={560} y={346} width={420} height={18} rx={8} fill={C.boisFonce} stroke={T} strokeWidth={3} />
+    <Poster x={180} y={520} texte={tableau || 'RÊVE'} couleur="#8e5bd0" rot={-3} />
+    <Horloge x={420} y={470} f={f} />
+    <g stroke={T} strokeWidth={4}>
+      <rect x={30} y={SOL_Y - 330} width={40} height={360} rx={8} fill={C.boisFonce} />
+      <rect x={60} y={SOL_Y - 150} width={460} height={110} rx={14} fill="#fff" />
+      <rect x={80} y={SOL_Y - 196} width={150} height={60} rx={24} fill="#f4f1e8" />
+      <path d={`M 200 ${SOL_Y - 160} Q 360 ${SOL_Y - 200} 520 ${SOL_Y - 160} L 530 ${SOL_Y - 40} L 200 ${SOL_Y - 40} Z`} fill="#7a9cc6" />
+      <rect x={60} y={SOL_Y - 40} width={470} height={30} fill={C.boisFonce} />
+    </g>
+    <g stroke={T} strokeWidth={3}>
+      <rect x={880} y={SOL_Y - 160} width={150} height={170} rx={6} fill={C.bois} />
+      <line x1={880} y1={SOL_Y - 80} x2={1030} y2={SOL_Y - 80} /><circle cx={955} cy={SOL_Y - 120} r={6} fill={T} /><circle cx={955} cy={SOL_Y - 40} r={6} fill={T} />
+      <rect x={900} y={SOL_Y - 186} width={46} height={26} rx={4} fill="#1f2433" />
+      {nuit && <rect x={904} y={SOL_Y - 182} width={38} height={18} rx={2} fill="#7fd0ff" opacity={0.6 + 0.4 * Math.sin(f / 5)} />}
+      <line x1={990} y1={SOL_Y - 160} x2={990} y2={SOL_Y - 250} strokeWidth={5} />
+      <path d={`M 960 ${SOL_Y - 250} L 1020 ${SOL_Y - 250} L 1008 ${SOL_Y - 300} L 972 ${SOL_Y - 300} Z`} fill={nuit ? '#ffe28a' : '#f6efd9'} />
+    </g>
+    {nuit && <circle cx={990} cy={SOL_Y - 270} r={200} fill="url(#lueur)" />}
+    <Tapis x={560} y={SOL_Y + 220} w={640} couleur="#c96f9a" />
+  </g>
+);
+
+const Cafe: React.FC<P> = ({ f, nuit, tableau }) => (
+  <g>
+    <rect width={W} height={SOL_Y} fill="#b5654a" />
+    {Array.from({ length: 22 }).map((_, r) => Array.from({ length: 10 }).map((_, c) => (
+      <rect key={`${r}-${c}`} x={c * 120 - (r % 2) * 60} y={r * 56} width={114} height={50} fill={(r * 7 + c * 3) % 5 ? '#c2735a' : '#a85a42'} />
+    )))}
+    <rect y={SOL_Y} width={W} height={H - SOL_Y} fill="#6e4b36" />
+    {Array.from({ length: 9 }).map((_, i) => <line key={i} x1={i * 135} y1={SOL_Y} x2={i * 135 - 60} y2={H} stroke="#5d3e2c" strokeWidth={3} />)}
+    <g stroke={T} strokeWidth={5}>
+      <rect x={90} y={330} width={420} height={300} rx={8} fill="#2f3b33" />
+      <rect x={80} y={320} width={440} height={320} rx={10} fill="none" stroke={C.boisFonce} strokeWidth={16} />
+    </g>
+    <text x={300} y={400} textAnchor="middle" fontFamily={POLICE_TITRE} fontSize={44} fill="#f3f3e8">{tableau || 'MENU'}</text>
+    {['EXPRESSO ...... 1,80', 'CRÈME ......... 3,50', 'CROISSANT .... 1,40'].map((t, i) => <text key={i} x={130} y={470 + i * 52} fontFamily="monospace" fontSize={24} fill="#f3f3e8" opacity={0.85}>{t}</text>)}
+    {[640, 820, 980].map((x, i) => <g key={i}><line x1={x} y1={0} x2={x} y2={260} stroke={T} strokeWidth={3} /><path d={`M ${x - 46} 300 Q ${x} 230 ${x + 46} 300 Z`} fill={C.or} stroke={T} strokeWidth={3} /><circle cx={x} cy={310} r={60} fill="url(#lueur)" /></g>)}
+    <g stroke={T} strokeWidth={4}>
+      <rect x={600} y={SOL_Y - 300} width={480} height={300} fill="#3d2a1f" />
+      <rect x={590} y={SOL_Y - 320} width={500} height={30} rx={6} fill={C.bois} />
+      <rect x={700} y={SOL_Y - 460} width={170} height={140} rx={12} fill="#c9ced6" />
+      <rect x={720} y={SOL_Y - 440} width={130} height={40} rx={6} fill="#3d4352" />
+      <rect x={760} y={SOL_Y - 380} width={20} height={40} fill="#3d4352" />
+      <rect x={750} y={SOL_Y - 346} width={40} height={26} fill="#fff" />
+      {[0, 1].map((i) => <path key={i} d={`M ${760 + i * 18} ${SOL_Y - 470} q 8 -12 0 -24 q -8 -12 0 -24`} stroke="#fff" strokeWidth={4} fill="none" opacity={0.4 + 0.4 * Math.sin(f / 6 + i)} />)}
+      <rect x={930} y={SOL_Y - 400} width={120} height={80} rx={8} fill="#fff6e0" />
+      <ellipse cx={990} cy={SOL_Y - 370} rx={44} ry={16} fill="#e8a94f" />
+    </g>
+    <g stroke={T} strokeWidth={4}>
+      <ellipse cx={200} cy={SOL_Y + 60} rx={120} ry={22} fill="#e9e2d2" />
+      <rect x={192} y={SOL_Y + 70} width={16} height={130} fill="#3d4352" />
+      <rect x={150} y={SOL_Y + 196} width={100} height={14} rx={6} fill="#3d4352" />
+    </g>
+    <g transform={`translate(160 ${SOL_Y + 40}) scale(0.4)`}><path d="M -40 -40 L 40 -40 L 32 40 L -32 40 Z" fill="#fff" stroke={T} strokeWidth={8} /></g>
+    {nuit && <rect width={W} height={H} fill="#141733" opacity={0.2} />}
+  </g>
+);
+
+const Banque: React.FC<P> = ({ f, tableau }) => (
+  <g>
+    <rect width={W} height={SOL_Y} fill="#ece8df" />
+    <Carrelage y={SOL_Y} h={H - SOL_Y} c1="#e8e3d9" c2="#ded8cc" />
+    {[60, 980].map((x, i) => <g key={i} stroke={T} strokeWidth={4}><rect x={x - 30} y={260} width={60} height={SOL_Y - 260} fill="#f7f4ee" />{[0, 1, 2, 3].map((k) => <line key={k} x1={x - 18 + k * 12} y1={280} x2={x - 18 + k * 12} y2={SOL_Y - 20} strokeWidth={2} opacity={0.3} />)}<rect x={x - 44} y={240} width={88} height={28} fill="#e3ded3" /></g>)}
+    <rect x={180} y={270} width={720} height={90} rx={8} fill={C.bleu} stroke={T} strokeWidth={4} />
+    <text x={540} y={333} textAnchor="middle" fontFamily={POLICE_TITRE} fontSize={56} fill="#fff">{tableau || 'BANQUE'}</text>
+    <g stroke={T} strokeWidth={5}>
+      <circle cx={760} cy={720} r={190} fill="#9aa6b8" />
+      <circle cx={760} cy={720} r={150} fill="#b8c1cf" />
+      <g transform={`rotate(${f * 2} 760 720)`}><circle cx={760} cy={720} r={40} fill="#6b7689" />{[0, 60, 120].map((a) => <rect key={a} x={752} y={600} width={16} height={240} rx={8} fill="#6b7689" transform={`rotate(${a} 760 720)`} />)}</g>
+      {[0, 1, 2, 3, 4, 5].map((i) => <circle key={i} cx={760 + 170 * Math.cos(i * 1.047)} cy={720 + 170 * Math.sin(i * 1.047)} r={10} fill="#d2ccbf" />)}
+    </g>
+    <g stroke={T} strokeWidth={4}>
+      <rect x={130} y={560} width={260} height={SOL_Y - 560} rx={14} fill="#3d4352" />
+      <rect x={160} y={600} width={200} height={140} rx={6} fill="#7fd0ff" />
+      <text x={260} y={680} textAnchor="middle" fontFamily={POLICE_TITRE} fontSize={30} fill={C.bleu}>RETRAIT</text>
+      {Array.from({ length: 9 }).map((_, i) => <rect key={i} x={180 + (i % 3) * 56} y={780 + Math.floor(i / 3) * 44} width={44} height={32} rx={5} fill="#e9e2d2" />)}
+      <rect x={180} y={930} width={160} height={14} rx={5} fill="#111" />
+    </g>
+    <rect x={0} y={SOL_Y - 140} width={W} height={140} fill="#c9b88f" stroke={T} strokeWidth={4} opacity={0.0} />
+  </g>
+);
+
+const Parc: React.FC<P> = (p) => (
+  <g>
+    <Ciel {...p} />
+    {!p.nuit && <Soleil f={p.f} />}
+    <VilleLointaine nuit={p.nuit} />
+    {!p.nuit && <Oiseaux f={p.f} />}
+    {[[-40, 0.9], [260, 1.1], [600, 0.95], [900, 1.15]].map(([x, s], i) => <Arbre key={i} x={(x as number) + 80} y={SOL_Y - 40} s={s as number} f={p.f + i * 20} />)}
+    <rect y={SOL_Y - 60} width={W} height={H - SOL_Y + 60} fill={p.nuit ? '#3e6b4a' : '#7fc37f'} />
+    {Array.from({ length: 40 }).map((_, i) => <path key={i} d={`M ${(i * 97) % W} ${SOL_Y + 40 + ((i * 53) % 600)} l 6 -16 l 6 16`} stroke="#5aa469" strokeWidth={3} fill="none" />)}
+    <path d={`M 380 ${H} Q 520 ${SOL_Y + 200} 560 ${SOL_Y - 60} L 700 ${SOL_Y - 60} Q 700 ${SOL_Y + 200} 900 ${H} Z`} fill="#e8d9b5" />
+    <g stroke={T} strokeWidth={4}>
+      <rect x={60} y={SOL_Y + 40} width={300} height={22} rx={6} fill={C.bois} />
+      <rect x={60} y={SOL_Y - 30} width={300} height={22} rx={6} fill={C.bois} />
+      <rect x={80} y={SOL_Y + 60} width={16} height={60} fill="#3d4352" /><rect x={324} y={SOL_Y + 60} width={16} height={60} fill="#3d4352" />
+    </g>
+    {Array.from({ length: 8 }).map((_, i) => <g key={i} transform={`translate(${760 + (i % 4) * 70} ${SOL_Y + 80 + Math.floor(i / 4) * 60})`}><line x1={0} y1={0} x2={0} y2={34} stroke="#4c9a5a" strokeWidth={4} /><circle cx={0} cy={0} r={13} fill={[C.rouge, C.or, '#f28482', '#8e5bd0'][i % 4]} stroke={T} strokeWidth={2.5} /><circle r={5} fill="#fff6c4" /></g>)}
+    <Lampadaire x={980} nuit={p.nuit} />
+  </g>
+);
+
+const Metro: React.FC<P> = ({ f, tableau }) => (
+  <g>
+    <rect width={W} height={H} fill="#dfe6ee" />
+    <rect y={330} width={W} height={50} fill={C.bleu} stroke={T} strokeWidth={4} />
+    <text x={540} y={368} textAnchor="middle" fontFamily={POLICE_TITRE} fontSize={36} fill="#fff">{tableau || 'LIGNE 1 · PROCHAIN ARRÊT'}</text>
+    {[0, 1].map((i) => (
+      <g key={i}>
+        <rect x={60 + i * 520} y={380} width={440} height={330} rx={40} fill="#1b2033" stroke={T} strokeWidth={6} />
+        {Array.from({ length: 4 }).map((_, k) => <rect key={k} x={60 + i * 520 + ((k * 200 - f * 40) % 700 + 700) % 700 - 100} y={520} width={120} height={16} rx={6} fill="#ffe28a" opacity={0.8} />)}
+        <rect x={60 + i * 520} y={380} width={440} height={330} rx={40} fill="url(#reflet)" />
+      </g>
+    ))}
+    <defs><linearGradient id="reflet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity={0.18} /><stop offset="0.5" stopColor="#fff" stopOpacity={0} /></linearGradient></defs>
+    {[40, 540, 1040].map((x, i) => <rect key={i} x={x - 9} y={0} width={18} height={SOL_Y + 60} fill="#c9ced6" stroke={T} strokeWidth={3} />)}
+    <rect x={0} y={760} width={W} height={160} fill="#f4f1e8" stroke={T} strokeWidth={3} />
+    {['PUB', 'TON AVENIR ?', 'SOLDES'].map((t, i) => <g key={i}><rect x={40 + i * 350} y={780} width={300} height={120} rx={8} fill={[C.rouge, C.vert, C.or][i]} stroke={T} strokeWidth={3} /><text x={190 + i * 350} y={855} textAnchor="middle" fontFamily={POLICE_TITRE} fontSize={34} fill="#fff">{t}</text></g>)}
+    <g stroke={T} strokeWidth={4}>
+      {[0, 1].map((i) => <g key={i}><rect x={i * 620} y={SOL_Y - 150} width={460} height={60} rx={20} fill="#2a9d8f" /><rect x={i * 620} y={SOL_Y - 300} width={460} height={160} rx={24} fill="#35b3a3" /></g>)}
+    </g>
+    <rect y={SOL_Y - 90} width={W} height={H - SOL_Y + 90} fill="#8b929e" />
+    {Array.from({ length: 30 }).map((_, i) => <circle key={i} cx={(i * 73) % W} cy={SOL_Y + 20 + ((i * 41) % 500)} r={4} fill="#7a818c" />)}
+  </g>
+);
+
+const Restaurant: React.FC<P> = ({ f, nuit, tableau }) => (
+  <g>
+    <MurInterieur couleur="#e8cfa8" nuit={nuit} />
+    <rect y={0} width={W} height={140} fill="#7a2e2e" />
+    <text x={540} y={100} textAnchor="middle" fontFamily={POLICE_TITRE} fontSize={60} fill="#f4c430">{tableau || 'CHEZ MARCEL'}</text>
+    <Cadre x={110} y={360} /><Cadre x={760} y={340} />
+    <g stroke={T} strokeWidth={3}>
+      <rect x={380} y={330} width={300} height={260} fill={C.boisFonce} />
+      {[0, 1, 2].map((r) => Array.from({ length: 6 }).map((_, c) => <g key={`${r}${c}`}><rect x={395 + c * 47} y={350 + r * 80} width={18} height={50} rx={6} fill={['#5c1a2a', '#2f5d3a', '#7a4b2a'][(r + c) % 3]} /><rect x={400 + c * 47} y={340 + r * 80} width={8} height={14} fill="#c9ced6" /></g>))}
+      {[0, 1, 2].map((r) => <rect key={r} x={380} y={400 + r * 80} width={300} height={10} fill="#5d3e2c" />)}
+    </g>
+    {[200, 820].map((x, i) => (
+      <g key={i} stroke={T} strokeWidth={4}>
+        <path d={`M ${x - 160} ${SOL_Y - 80} L ${x + 160} ${SOL_Y - 80} L ${x + 180} ${SOL_Y + 20} L ${x - 180} ${SOL_Y + 20} Z`} fill="#fff" />
+        {Array.from({ length: 6 }).map((_, k) => <rect key={k} x={x - 170 + k * 58} y={SOL_Y - 70} width={29} height={88} fill={C.rouge} opacity={0.75} strokeWidth={0} />)}
+        <rect x={x - 6} y={SOL_Y - 140} width={12} height={60} fill="#fff6e0" />
+        <ellipse cx={x} cy={SOL_Y - 150 + Math.sin(f / 3 + i) * 2} rx={8} ry={14} fill={C.or} strokeWidth={2} />
+        <circle cx={x} cy={SOL_Y - 150} r={50} fill="url(#lueur)" strokeWidth={0} />
+        <rect x={x + 60} y={SOL_Y - 140} width={20} height={60} rx={6} fill="#5c1a2a" strokeWidth={3} />
+      </g>
+    ))}
+    <rect width={W} height={H} fill="#ffb347" opacity={0.06} />
+  </g>
+);
+
+const Aeroport: React.FC<P> = ({ f, nuit, tableau }) => {
+  const t = (f % 150) / 150;
+  return (
+    <g>
+      <rect width={W} height={SOL_Y} fill={nuit ? '#1b1e3d' : '#bfe3f7'} />
+      {!nuit && <Soleil f={f} />}
+      <rect y={SOL_Y - 330} width={W} height={40} fill="#8b929e" />
+      <g transform={`translate(${-200 + t * 1500} ${SOL_Y - 360 - t * 520}) rotate(-14)`}>
+        <path d="M -120 0 Q -110 -22 -60 -22 L 110 -22 Q 140 -22 150 0 Q 140 18 110 18 L -100 18 Q -120 14 -120 0 Z" fill="#fff" stroke={T} strokeWidth={4} />
+        <path d="M -20 0 L 40 -70 L 70 -70 L 40 0 Z M -20 4 L 40 60 L 64 60 L 40 4 Z M -100 -10 L -120 -60 L -96 -60 L -70 -14 Z" fill={C.bleu} stroke={T} strokeWidth={4} />
+        {[0, 1, 2, 3, 4].map((i) => <circle key={i} cx={-40 + i * 30} cy={-4} r={6} fill="#7fd0ff" />)}
+      </g>
+      {[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} x={i * 180} y={250} width={14} height={SOL_Y - 250} fill="#e9eef3" stroke={T} strokeWidth={3} />)}
+      <rect y={230} width={W} height={30} fill="#e9eef3" stroke={T} strokeWidth={3} />
+      <g stroke={T} strokeWidth={4}>
+        <rect x={200} y={330} width={680} height={250} rx={10} fill="#1b1e2b" />
+        <text x={540} y={380} textAnchor="middle" fontFamily={POLICE_TITRE} fontSize={34} fill="#ffd23f" strokeWidth={0}>{tableau || 'DÉPARTS'}</text>
+        {['PARIS      12:05  À L\'HEURE', 'LISBONNE   12:40  EMBARQUEMENT', 'NEW YORK   13:15  RETARDÉ'].map((l, i) => <text key={i} x={230} y={430 + i * 50} fontFamily="monospace" fontSize={28} fill={i === 2 ? '#ff6b6b' : '#ffd23f'} strokeWidth={0}>{l}</text>)}
+      </g>
+      <rect y={SOL_Y} width={W} height={H - SOL_Y} fill="#dfe3e8" />
+      {Array.from({ length: 8 }).map((_, i) => <line key={i} x1={i * 150} y1={SOL_Y} x2={i * 150 - 80} y2={H} stroke="#c9ced6" strokeWidth={3} />)}
+      <g stroke={T} strokeWidth={4}>
+        {[0, 1, 2, 3].map((i) => <g key={i}><rect x={560 + i * 120} y={SOL_Y - 110} width={100} height={70} rx={14} fill="#3d4352" /><rect x={560 + i * 120} y={SOL_Y - 50} width={100} height={30} rx={8} fill="#2b2f45" /></g>)}
+        <rect x={560} y={SOL_Y - 20} width={480} height={14} fill="#9aa6b8" />
+      </g>
+    </g>
+  );
+};
+
+const Tabac: React.FC<P> = (p) => (
+  <g>
+    <Ciel {...p} />
+    <Immeubles {...p} />
+    <g stroke={T} strokeWidth={4}>
+      <rect x={120} y={SOL_Y - 440} width={840} height={440} fill="#7a2e2e" />
+      <rect x={160} y={SOL_Y - 320} width={420} height={300} fill={p.nuit ? '#ffd76a' : '#bfe3f7'} />
+      <rect x={620} y={SOL_Y - 320} width={140} height={320} fill={C.boisFonce} />
+      <rect x={800} y={SOL_Y - 320} width={120} height={200} fill={p.nuit ? '#ffd76a' : '#bfe3f7'} />
+      <rect x={160} y={SOL_Y - 420} width={760} height={70} fill="#f4c430" />
+    </g>
+    <text x={540} y={SOL_Y - 370} textAnchor="middle" fontFamily={POLICE_TITRE} fontSize={52} fill="#7a2e2e">{p.tableau || 'TABAC · PRESSE · JEUX'}</text>
+    <g transform={`translate(1010 ${SOL_Y - 560}) rotate(${Math.sin(p.f / 20) * 3})`} stroke={T} strokeWidth={4}>
+      <line x1={-60} y1={-40} x2={0} y2={-40} strokeWidth={6} />
+      <path d="M 0 -60 L 34 0 L 0 60 L -34 0 Z" fill={C.rouge} />
+      <text x={0} y={8} textAnchor="middle" fontFamily={POLICE_TITRE} fontSize={18} fill="#fff" strokeWidth={0}>TABAC</text>
+    </g>
+    {[0, 1, 2, 3].map((i) => <rect key={i} x={190 + i * 95} y={SOL_Y - 260} width={70} height={90} fill={['#fff', '#ffe28a', '#cde7f0', '#f8d7da'][i]} stroke={T} strokeWidth={2} />)}
+    <g stroke={T} strokeWidth={3}>
+      <rect x={180} y={SOL_Y - 110} width={220} height={110} fill="#3d4352" />
+      {[0, 1, 2].map((i) => <rect key={i} x={192 + i * 70} y={SOL_Y - 100} width={60} height={80} fill={['#fff', '#f4f1e8', '#fff'][i]} />)}
+    </g>
+    <SolRue {...p} />
+  </g>
+);
+
+const SalleSport: React.FC<P> = ({ f, tableau }) => (
+  <g>
+    <rect width={W} height={SOL_Y} fill="#3d4352" />
+    <rect x={60} y={280} width={960} height={520} fill="#9fb4c7" stroke="#c9ced6" strokeWidth={14} />
+    {[200, 520, 840].map((x, i) => <g key={i} opacity={0.35}><rect x={x - 60} y={600} width={120} height={200} rx={10} fill="#5f7385" /><circle cx={x} cy={560} r={40} fill="#5f7385" /></g>)}
+    <rect x={60} y={280} width={960} height={520} fill="url(#reflet2)" />
+    <defs><linearGradient id="reflet2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity={0.3} /><stop offset="0.6" stopColor="#fff" stopOpacity={0} /></linearGradient></defs>
+    <text x={540} y={262} textAnchor="middle" fontFamily={POLICE_TITRE} fontSize={48} fill={C.or}>{tableau || 'NO PAIN NO GAIN'}</text>
+    <rect y={SOL_Y} width={W} height={H - SOL_Y} fill="#2b2f45" />
+    {Array.from({ length: 4 }).map((_, i) => <rect key={i} x={i * 280} y={SOL_Y + 20} width={260} height={160} fill="#3a3f55" />)}
+    <g stroke={T} strokeWidth={4}>
+      <rect x={40} y={SOL_Y - 300} width={260} height={20} fill="#9aa6b8" /><rect x={40} y={SOL_Y - 170} width={260} height={20} fill="#9aa6b8" />
+      <rect x={50} y={SOL_Y - 300} width={16} height={310} fill="#6b7689" /><rect x={274} y={SOL_Y - 300} width={16} height={310} fill="#6b7689" />
+      {[0, 1, 2, 3].map((i) => <g key={i}><rect x={80 + i * 52} y={SOL_Y - 326} width={36} height={24} rx={6} fill={[C.rouge, C.bleu, C.or, C.vert][i]} /><rect x={80 + i * 52} y={SOL_Y - 196} width={36} height={24} rx={6} fill={[C.vert, C.or, C.bleu, C.rouge][i]} /></g>)}
+    </g>
+    <g stroke={T} strokeWidth={4}>
+      <path d={`M 760 ${SOL_Y} L 1040 ${SOL_Y} L 1040 ${SOL_Y - 40} L 760 ${SOL_Y - 20} Z`} fill="#3d4352" />
+      {Array.from({ length: 7 }).map((_, i) => <line key={i} x1={770 + ((i * 40 + f * 6) % 270)} y1={SOL_Y - 30} x2={770 + ((i * 40 + f * 6) % 270)} y2={SOL_Y - 6} stroke="#6b7689" strokeWidth={3} />)}
+      <rect x={990} y={SOL_Y - 260} width={20} height={230} fill="#6b7689" />
+      <rect x={940} y={SOL_Y - 290} width={90} height={50} rx={8} fill="#1b1e2b" />
+      <text x={985} y={SOL_Y - 256} textAnchor="middle" fontFamily="monospace" fontSize={22} fill="#44ff9a" strokeWidth={0}>{(8 + (f % 300) / 100).toFixed(1)}</text>
+    </g>
+  </g>
+);
+
 export const DECORS: Record<string, React.FC<P>> = {
   bureau: Bureau, open_space: OpenSpace, reunion: Reunion, rue: Rue, agence: Agence, appartement: Appartement,
-  villa: Villa, serveurs: Serveurs, formation: Formation, magasin: Magasin, hopital: Hopital, usine: Usine, chantier: Chantier, plage: Plage,
+  villa: Villa, serveurs: Serveurs, cuisine: Cuisine, chambre: Chambre, cafe: Cafe, banque: Banque, parc: Parc, metro: Metro,
+  restaurant: Restaurant, aeroport: Aeroport, tabac: Tabac, salle_sport: SalleSport, formation: Formation, magasin: Magasin, hopital: Hopital, usine: Usine, chantier: Chantier, plage: Plage,
 };
 
 export const Decor: React.FC<{ nom: string } & P> = ({ nom, ...p }) => {

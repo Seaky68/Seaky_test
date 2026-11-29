@@ -3,9 +3,19 @@ import re
 import unicodedata
 
 FPS = 30
-DECORS = {"bureau", "villa", "open_space", "reunion", "rue", "agence", "appartement", "serveurs", "formation", "magasin", "hopital", "usine", "chantier", "plage"}
+DECORS = {"bureau", "villa", "cuisine", "chambre", "cafe", "banque", "parc", "metro", "restaurant", "aeroport", "tabac", "salle_sport", "open_space", "reunion", "rue", "agence", "appartement", "serveurs", "formation", "magasin", "hopital", "usine", "chantier", "plage"}
 HUMEURS = {"content", "neutre", "triste", "surpris", "inquiet", "fier"}
-ACTIONS = {"idle", "marche", "saute", "tape", "celebre", "choque", "reflechit", "assis_triste"}
+ACTIONS = {"idle", "marche", "court", "saute", "tape", "celebre", "danse", "choque", "reflechit", "assis_triste",
+           "telephone", "boit", "applaudit", "salue", "pointe", "tousse", "dort", "pleure"}
+OBJETS = {"cigarette", "paquet", "billet", "liasse", "piece", "tirelire", "telephone", "cafe", "verre_vin", "biere", "pizza", "livraison",
+          "colis", "carte_bancaire", "facture", "ordinateur", "valise", "voiture", "maison", "cle", "cadeau", "trophee", "diplome",
+          "calculatrice", "sac_courses", "coeur", "poumons", "ticket", "manette", "reveil", "livre", "medaille", "courbe", "outil", "croissant", "lit"}
+MODES = {"main", "pose", "geant", "barre", "pluie", "orbite", "jete"}
+EFFETS = {"aucun", "pluie", "neige", "coeurs", "etoiles", "fumee", "eclairs"}
+CAMERAS = {"normal", "zoom_visage", "recul", "travelling", "secousse"}
+COIFFURES = {"court", "long", "chignon", "boucle", "chauve", "afro", "frange", "meche", "degrade", "queue"}
+TENUES = {"chemise", "tshirt", "blouse", "gilet", "tablier", "hoodie", "costume", "pull"}
+ACCESSOIRES = {"aucun", "casquette", "bonnet", "ecouteurs", "boucles"}
 ROBOTS = {"aucun", "aide", "menace", "remplace"}
 
 
@@ -91,6 +101,24 @@ def construire(script: dict, mots: list, audio: str | None):
             t = quand(sc["bulle"].get("mot"), 0.4)
             s["bulle"] = {"texte": sc["bulle"]["texte"].upper(), "debut": fr(t)}
             evts.append((t, "bulle"))
+        objs = sc.get("objets") or ([sc["objet"]] if sc.get("objet") else [])
+        if isinstance(objs, dict):
+            objs = [objs]
+        ok = []
+        for ob in objs[:2]:
+            if not isinstance(ob, dict) or ob.get("nom") not in OBJETS:
+                continue
+            mode = ob.get("mode") if ob.get("mode") in MODES else "pose"
+            t = debut if mode == "main" and not ob.get("mot") else quand(ob.get("mot"), 0.2)
+            ok.append({"nom": ob["nom"], "mode": mode, "debut": fr(t)})
+            if mode != "main":
+                evts.append((t, "carte"))
+        if ok:
+            s["objets"] = ok
+        if sc.get("effet") in EFFETS and sc.get("effet") != "aucun":
+            s["effet"] = sc["effet"]
+        if sc.get("camera") in CAMERAS and sc.get("camera") != "normal":
+            s["camera"] = sc["camera"]
         if s["confettis"]:
             evts.append((debut + 0.05, "fete"))
         if k > 0:
@@ -106,4 +134,7 @@ def construire(script: dict, mots: list, audio: str | None):
     p = plan["perso"]
     p.setdefault("peau", "#c68642"); p.setdefault("cheveux", "#2b1d14"); p.setdefault("haut", "#3a86ff")
     p.setdefault("bas", "#2d3142"); p.setdefault("coiffure", "court"); p.setdefault("tenue", "chemise")
+    if p.get("coiffure") not in COIFFURES: p["coiffure"] = "court"
+    if p.get("tenue") not in TENUES: p["tenue"] = "tshirt"
+    if p.get("accessoire") not in ACCESSOIRES: p["accessoire"] = "aucun"
     return plan, evts, duree

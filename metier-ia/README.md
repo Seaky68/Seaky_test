@@ -90,8 +90,17 @@ La légende de chaque vidéo sur Telegram indique aussi la voix réellement util
 - `src/` : le moteur d'animation (décors, personnages, robot, cartes, sous-titres).
 - `pipeline/` : script Claude, vérification, voix, sons, plan d'animation, envoi Telegram.
 
-## Décors disponibles
-bureau, open_space, reunion, rue, agence, appartement (jour ou nuit), villa (piscine), serveurs, formation, magasin, hopital, usine, chantier, plage.
+## Ce que Claude peut mettre en scène
+- **24 décors** : bureau, open_space, reunion, rue, agence, appartement, villa (piscine), cuisine, chambre, cafe, restaurant, banque,
+  parc, metro, aeroport, tabac, salle_sport, serveurs, formation, magasin, hopital, usine, chantier, plage (jour ou nuit).
+- **36 objets animés** (cigarette qui fume, billets, pièces qui tournent, téléphone avec notifications, café fumant, cœur qui bat,
+  poumons qui respirent, réveil qui sonne, voiture, valise, facture « À PAYER »…). Ils peuvent être tenus en main, flotter à côté,
+  apparaître en gros plan, être barrés (interdit), tomber du ciel en pluie, tourner autour de la tête ou être jetés.
+- **18 actions** : marcher, courir, sauter, danser, célébrer, applaudir, saluer, montrer du doigt, téléphoner, boire, taper au clavier,
+  réfléchir, tousser, dormir, pleurer, être choqué, être abattu…
+- **Effets** : pluie, neige, cœurs, étoiles, fumée, orage. **Caméra** : gros plan sur le visage, recul, travelling, secousse.
+- **Transitions** : glissé, cercle, zoom, rideau, flash, coupe.
+- **Personnages** : 8 tenues (dont hoodie et costume), 10 coiffures, accessoires (casquette, bonnet, écouteurs, boucles d'oreilles).
 
 ## Conseil TikTok
 Active l'étiquette « contenu généré par IA » à la publication, comme sur la vidéo de référence.

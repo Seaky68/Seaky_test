@@ -3,7 +3,12 @@ import json
 
 from claude import appeler_json
 
-DECORS = "bureau, open_space, reunion, rue, agence, appartement, villa, serveurs, formation, magasin, hopital, usine, chantier, plage"
+DECORS = ("bureau, open_space, reunion, rue, agence, appartement, villa, cuisine, chambre, cafe, restaurant, banque, parc, metro, "
+          "aeroport, tabac (bureau de tabac-presse), salle_sport, serveurs, formation, magasin, hopital, usine, chantier, plage")
+OBJETS = ("cigarette, paquet (de cigarettes), billet, liasse (de billets), piece, tirelire, telephone, cafe, verre_vin, biere, pizza, "
+          "livraison (sac de livreur), colis, carte_bancaire, facture, ordinateur, valise, voiture, maison, cle, cadeau, trophee, diplome, "
+          "calculatrice, sac_courses, coeur, poumons, ticket (à gratter), manette, reveil, livre, medaille, courbe (graphique qui monte), "
+          "outil, croissant, lit")
 
 # ---------------------------------------------------------------- partie commune
 COMMUN = f"""Tu écris des scripts de vidéos TikTok verticales en français, série « Ta vie si… ».
@@ -28,7 +33,16 @@ FAITS ET CHIFFRES (très important, les commentaires repèrent les erreurs)
 MISE EN SCÈNE (champs de chaque scène)
 - "decor" : un parmi {DECORS}. Varie les décors, change de décor au moins toutes les 2 scènes.
 - "humeur" : content | neutre | triste | surpris | inquiet | fier
-- "action" : idle | marche | saute | tape | celebre | choque | reflechit | assis_triste
+- "action" : idle | marche | court | saute | tape (clavier) | celebre | danse | choque | reflechit | assis_triste | telephone (téléphone
+  à l'oreille) | boit | applaudit | salue | pointe (montre du doigt) | tousse | dort | pleure. Varie les actions d'une scène à l'autre.
+- "objets" (dans la plupart des scènes, c'est ce qui rend la vidéo concrète) : liste de 0 à 2 objets
+  {{"nom": "...", "mode": "...", "mot": "mot du texte qui le fait apparaître"}}. Objets disponibles : {OBJETS}.
+  Modes : "main" (le personnage le tient : cigarette, téléphone, café…), "pose" (apparaît et flotte à côté de lui),
+  "geant" (gros plan au centre, pour insister), "barre" (gros plan barré d'un cercle rouge : interdit / arrêté),
+  "pluie" (des dizaines qui tombent du ciel : billets, pièces, cœurs), "orbite" (3 exemplaires tournent autour de la tête),
+  "jete" (il le jette au loin). Pas de "geant"/"barre" dans une scène qui a déjà une carte.
+- "effet" (facultatif, 2 à 4 scènes) : aucun | pluie (météo, tristesse) | neige | coeurs | etoiles | fumee | eclairs (orage, coup dur).
+- "camera" (facultatif, varie) : normal | zoom_visage (gros plan sur une émotion) | recul (révélation) | travelling | secousse (tension).
 - "robot" : aucun | aide | menace | remplace (un robot IA ; mets "aucun" sauf si le sujet parle d'IA)
 - "collegues" : 0 à 3 figurants (amis, collègues, famille). "tableau" : texte court (≤ 18 caractères, MAJUSCULES) écrit sur
   l'écran / le tableau / le panneau du décor, sinon null.
@@ -40,7 +54,10 @@ MISE EN SCÈNE (champs de chaque scène)
 - "succes" (2 à 3 scènes) : {{"titre": "≤ 22 car. MAJ", "echec": false|true, "mot": "..."}} — façon jeu vidéo.
 - "bulle" (0 à 2 scènes) : {{"texte": "≤ 20 car.", "mot": "..."}} — une réplique.
 - "confettis" : true seulement sur un moment heureux. "nuit" : true si la scène se passe le soir.
-- Apparence du personnage cohérente ("tenue" : chemise | tshirt | blouse | gilet | tablier).
+- Apparence du personnage cohérente et variée d'une vidéo à l'autre :
+  "tenue" : chemise | tshirt | hoodie | pull | costume | blouse | gilet | tablier ;
+  "coiffure" : court | frange | meche | degrade | afro | boucle | long | queue | chignon | chauve ;
+  "accessoire" : aucun | casquette | bonnet | ecouteurs | boucles ; "chaussures" : une couleur hexadécimale.
 
 Réponds UNIQUEMENT avec un JSON valide, sans texte autour."""
 
@@ -49,11 +66,12 @@ JSON_ATTENDU = """{
   "titre": "titre court interne",
   "legende": "légende TikTok accrocheuse (1-2 phrases) + question",
   "hashtags": ["#pourtoi", "..."],
-  "perso": {"peau": "#c68642", "cheveux": "#2b1d14", "haut": "#3a86ff", "bas": "#2d3142", "coiffure": "court|long|chignon|boucle|chauve", "tenue": "tshirt", "lunettes": false, "barbe": false},
+  "perso": {"peau": "#c68642", "cheveux": "#2b1d14", "haut": "#3a86ff", "bas": "#2d3142", "coiffure": "meche", "tenue": "hoodie", "accessoire": "aucun", "chaussures": "#f1efe8", "lunettes": false, "barbe": false},
   "scenes": [
     {"texte": "…", "decor": "appartement", "age": 25, "compteur_label": "ÂGE", "annee": null, "projection": false,
      "humeur": "content", "action": "idle", "robot": "aucun", "collegues": 0, "tableau": null, "etiquette": "…",
-     "carte": null, "succes": null, "bulle": null, "confettis": false, "nuit": false}
+     "carte": null, "succes": null, "bulle": null, "objets": [{"nom": "telephone", "mode": "main", "mot": "…"}],
+     "effet": "aucun", "camera": "normal", "confettis": false, "nuit": false}
   ],
   "sources": ["…"]
 }"""

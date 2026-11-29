@@ -1,15 +1,18 @@
 export type Humeur = 'content' | 'neutre' | 'triste' | 'surpris' | 'inquiet' | 'fier';
-export type Action = 'idle' | 'marche' | 'saute' | 'tape' | 'celebre' | 'choque' | 'reflechit' | 'assis_triste';
+export type Action = 'idle' | 'marche' | 'court' | 'saute' | 'tape' | 'celebre' | 'danse' | 'choque' | 'reflechit' | 'assis_triste'
+  | 'telephone' | 'boit' | 'applaudit' | 'salue' | 'pointe' | 'tousse' | 'dort' | 'pleure';
 
 export type Apparence = {
   peau: string;
   cheveux: string;
   haut: string;
   bas: string;
-  coiffure: 'court' | 'long' | 'chignon' | 'boucle' | 'chauve';
+  coiffure: 'court' | 'long' | 'chignon' | 'boucle' | 'chauve' | 'afro' | 'frange' | 'meche' | 'degrade' | 'queue';
   lunettes?: boolean;
   barbe?: boolean;
-  tenue?: 'chemise' | 'tshirt' | 'blouse' | 'gilet' | 'tablier';
+  tenue?: 'chemise' | 'tshirt' | 'blouse' | 'gilet' | 'tablier' | 'hoodie' | 'costume' | 'pull';
+  accessoire?: 'aucun' | 'casquette' | 'bonnet' | 'ecouteurs' | 'boucles';
+  chaussures?: string;
 };
 
 export type Carte = {
@@ -41,6 +44,9 @@ export type Scene = {
   succes?: { titre: string; debut: number; echec?: boolean } | null;
   confettis?: boolean;
   bulle?: { texte: string; debut: number } | null;
+  objets?: { nom: string; mode: 'main' | 'pose' | 'geant' | 'barre' | 'pluie' | 'orbite' | 'jete'; debut: number }[];
+  effet?: 'aucun' | 'pluie' | 'neige' | 'coeurs' | 'etoiles' | 'fumee' | 'zzz' | 'notes' | 'eclairs';
+  camera?: 'normal' | 'zoom_visage' | 'recul' | 'travelling' | 'secousse';
 };
 
 export type Mot = { t: string; debut: number; fin: number };

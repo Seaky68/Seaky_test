@@ -6,3 +6,4 @@ arrete|la cigarette
 epargne|100|20,30|5
 metier-ia|Infirmier
 salaire|Ta vie au SMIC
+arrete|les livraisons de repas

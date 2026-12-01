@@ -11,3 +11,4 @@ epargne|30|16|4|ton argent de poche
 metier-ia|Plombier
 salaire|Ta vie d'étudiant avec 800 € par mois
 arrete|les réseaux sociaux pendant une semaine
+epargne|500|35|5

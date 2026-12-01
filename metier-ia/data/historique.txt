@@ -9,3 +9,4 @@ salaire|Ta vie au SMIC
 arrete|les livraisons de repas
 epargne|30|16|4|ton argent de poche
 metier-ia|Plombier
+salaire|Ta vie d'étudiant avec 800 € par mois

@@ -13,3 +13,4 @@ salaire|Ta vie d'étudiant avec 800 € par mois
 arrete|les réseaux sociaux pendant une semaine
 epargne|500|35|5
 metier-ia|Journaliste
+salaire|Ta vie si ton salaire double

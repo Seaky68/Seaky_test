@@ -14,3 +14,4 @@ arrete|les réseaux sociaux pendant une semaine
 epargne|500|35|5
 metier-ia|Journaliste
 salaire|Ta vie si ton salaire double
+arrete|les séries jusqu'à 2 h du matin

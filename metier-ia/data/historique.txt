@@ -16,3 +16,4 @@ metier-ia|Journaliste
 salaire|Ta vie si ton salaire double
 arrete|les séries jusqu'à 2 h du matin
 epargne|75|25|3
+metier-ia|Graphiste

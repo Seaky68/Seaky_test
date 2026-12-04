@@ -18,3 +18,4 @@ arrete|les séries jusqu'à 2 h du matin
 epargne|75|25|3
 metier-ia|Graphiste
 salaire|Ta vie de retraité avec 1 200 € par mois
+arrete|les abonnements que tu n'utilises pas

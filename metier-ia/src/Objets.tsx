@@ -318,9 +318,60 @@ export const OBJETS: Record<string, Dessin> = {
   ),
 };
 
+OBJETS.frigo = (f) => (
+  <g>
+    <rect x={-56} y={-90} width={112} height={180} rx={14} fill="#eef2f7" stroke={T} strokeWidth={4} />
+    <line x1={-56} y1={-30} x2={56} y2={-30} stroke={T} strokeWidth={4} />
+    <rect x={38} y={-80} width={8} height={36} rx={4} fill="#9aa6b8" /><rect x={38} y={-18} width={8} height={50} rx={4} fill="#9aa6b8" />
+    {[[-30, 10, C.rouge], [0, 40, C.or], [-20, 60, C.bleu]].map(([x, y, c], i) => <circle key={i} cx={x as number} cy={(y as number) + Math.sin(f / 10 + i) * 1} r={8} fill={c as string} />)}
+  </g>
+);
+OBJETS.caddie = (f) => (
+  <g>
+    <path d="M -80 -50 L -60 -50 L -40 30 L 60 30 L 76 -30 L -52 -30" fill="none" stroke={T} strokeWidth={7} strokeLinejoin="round" />
+    {[0, 1, 2, 3].map((i) => <line key={i} x1={-46 + i * 30} y1={-30} x2={-38 + i * 28} y2={30} stroke="#9aa6b8" strokeWidth={4} />)}
+    <line x1={-48} y1={0} x2={68} y2={0} stroke="#9aa6b8" strokeWidth={4} />
+    {[-30, 50].map((x, i) => <g key={i} transform={`translate(${x} 52) rotate(${f * 10})`}><circle r={12} fill="#3d4352" stroke={T} strokeWidth={3} /><line x1={-6} y1={0} x2={6} y2={0} stroke="#fff" strokeWidth={3} /></g>)}
+  </g>
+);
+OBJETS.baguette = () => (
+  <g transform="rotate(-30)">
+    <rect x={-90} y={-18} width={180} height={36} rx={18} fill="#e8a94f" stroke={T} strokeWidth={4} />
+    {[-50, -10, 30, 70].map((x, i) => <path key={i} d={`M ${x - 14} -8 q 14 -12 26 4`} stroke="#b87a3a" strokeWidth={5} fill="none" strokeLinecap="round" />)}
+  </g>
+);
+OBJETS.chaussette = (f) => (
+  <g transform={`rotate(${Math.sin(f / 8) * 6})`}>
+    <path d="M -30 -70 L 20 -70 L 20 20 Q 20 40 50 44 Q 70 50 60 70 Q 50 80 10 74 Q -30 70 -30 30 Z" fill="#8e5bd0" stroke={T} strokeWidth={4} strokeLinejoin="round" />
+    <rect x={-34} y={-82} width={58} height={22} rx={6} fill="#fff" stroke={T} strokeWidth={4} />
+    {[0, 1, 2].map((i) => <circle key={i} cx={-8 + (i % 2) * 14} cy={-30 + i * 26} r={7} fill={C.or} />)}
+    <circle cx={44} cy={62} r={9} fill="#f1c27d" stroke={T} strokeWidth={2} />
+  </g>
+);
+
+// Visage posé sur un objet (« objet vivant ») : yeux qui clignent, sourcils et bouche
+export const VisageObjet: React.FC<{ f: number; humeur?: 'content' | 'inquiet' | 'colere' }> = ({ f, humeur = 'content' }) => {
+  const cligne = f % 77 > 73;
+  return (
+    <g transform="translate(0 -6)">
+      {[-20, 20].map((x) => cligne
+        ? <line key={x} x1={x - 9} y1={0} x2={x + 9} y2={0} stroke={T} strokeWidth={4} strokeLinecap="round" />
+        : <g key={x}><ellipse cx={x} cy={0} rx={11} ry={13} fill="#fff" stroke={T} strokeWidth={3} /><circle cx={x + 2} cy={2} r={6} fill={T} /><circle cx={x + 4} cy={-2} r={2.5} fill="#fff" /></g>)}
+      {humeur === 'colere'
+        ? <g stroke={T} strokeWidth={4} strokeLinecap="round"><line x1={-32} y1={-22} x2={-10} y2={-14} /><line x1={32} y1={-22} x2={10} y2={-14} /></g>
+        : humeur === 'inquiet' ? <g stroke={T} strokeWidth={4} strokeLinecap="round"><line x1={-30} y1={-14} x2={-10} y2={-22} /><line x1={30} y1={-14} x2={10} y2={-22} /></g> : null}
+      {humeur === 'content'
+        ? <path d="M -14 22 Q 0 36 14 22" stroke={T} strokeWidth={4} fill="#8c2f39" strokeLinecap="round" />
+        : <path d={`M -12 ${28 + Math.sin(f / 3) * 2} q 12 -10 24 0`} stroke={T} strokeWidth={4} fill="none" strokeLinecap="round" />}
+    </g>
+  );
+};
+
 export const NOMS_OBJETS = Object.keys(OBJETS);
 
-export const DessinObjet: React.FC<{ nom: string; f: number }> = ({ nom, f }) => <>{(OBJETS[nom] ?? OBJETS.colis)(f)}</>;
+export const DessinObjet: React.FC<{ nom: string; f: number; vivant?: boolean }> = ({ nom, f, vivant }) => (
+  <>{(OBJETS[nom] ?? OBJETS.colis)(f)}{vivant && <VisageObjet f={f} humeur={f % 160 < 110 ? 'content' : 'inquiet'} />}</>
+);
 
 // Interdit (cercle rouge barré) : pour « tu arrêtes… »
 export const Interdit: React.FC<{ p: number }> = ({ p }) => (

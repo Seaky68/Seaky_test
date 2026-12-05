@@ -7,7 +7,7 @@ const T = C.trait;
 const pop = (d: number) => (d < 0 ? 0 : 1 - Math.exp(-d / 4) * Math.cos(d * 0.55)); // apparition avec rebond
 
 // Objet posé dans la scène, selon son mode d'apparition
-export const ObjetScene: React.FC<{ nom: string; mode: string; d: number; px: number }> = ({ nom, mode, d, px }) => {
+export const ObjetScene: React.FC<{ nom: string; mode: string; d: number; px: number; vivant?: boolean }> = ({ nom, mode, d, px, vivant }) => {
   if (d < 0 || mode === 'main') return null;
   const e = Math.max(0, pop(d));
   switch (mode) {
@@ -19,7 +19,7 @@ export const ObjetScene: React.FC<{ nom: string; mode: string; d: number; px: nu
       return (
         <g transform={`translate(${540 + tremble} ${720 + 10 * Math.sin(d / 10)})`}>
           <circle r={150 * e} fill="#fff" opacity={0.85} stroke={T} strokeWidth={5} />
-          <g transform={`scale(${s}) rotate(${Math.sin(d / 9) * 5})`}><DessinObjet nom={nom} f={d} /></g>
+          <g transform={`scale(${s}) rotate(${Math.sin(d / 9) * 5})`}><DessinObjet nom={nom} f={d} vivant={vivant} /></g>
           {mode === 'barre' && <g transform="scale(1.55)"><Interdit p={p} /></g>}
         </g>
       );
@@ -40,14 +40,14 @@ export const ObjetScene: React.FC<{ nom: string; mode: string; d: number; px: nu
       const x = px + 110 + t * 620;
       const y = PIEDS_Y - 330 - 380 * t + 520 * t * t;
       if (t >= 1) return null;
-      return <g transform={`translate(${x} ${y}) rotate(${d * 22}) scale(0.8)`}><DessinObjet nom={nom} f={d} /></g>;
+      return <g transform={`translate(${x} ${y}) rotate(${d * 22}) scale(0.8)`}><DessinObjet nom={nom} f={d} vivant={vivant} /></g>;
     }
     default: { // « pose » : flotte à côté du personnage
       const cote = px > 640 ? -1 : 1;
       return (
-        <g transform={`translate(${px + cote * 230} ${PIEDS_Y - 330 + 14 * Math.sin(d / 10)}) scale(${1.15 * e}) rotate(${Math.sin(d / 12) * 6})`}>
-          <ellipse cx={0} cy={150} rx={50} ry={10} fill="rgba(0,0,0,0.12)" />
-          <DessinObjet nom={nom} f={d} />
+        <g transform={`translate(${px + cote * 230} ${PIEDS_Y - 500 + 14 * Math.sin(d / 10)}) scale(${1.15 * e}) rotate(${Math.sin(d / 12) * 6})`}>
+          <ellipse cx={0} cy={320} rx={50} ry={10} fill="rgba(0,0,0,0.10)" />
+          <DessinObjet nom={nom} f={d} vivant={vivant} />
         </g>
       );
     }

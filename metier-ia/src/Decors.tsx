@@ -813,10 +813,60 @@ const SalleSport: React.FC<P> = ({ f, tableau }) => (
   </g>
 );
 
+
+const Toits: React.FC<P> = (p) => (
+  <g>
+    <Ciel {...p} />
+    {!p.nuit && <Soleil f={p.f} />}
+    <g fill={p.nuit ? '#2f3460' : '#9fb8cc'} opacity={0.85}>
+      <path d={`M 760 ${SOL_Y - 400} L 800 ${SOL_Y - 1020} L 840 ${SOL_Y - 400} Z`} />
+      <path d={`M 770 ${SOL_Y - 600} L 830 ${SOL_Y - 600} L 836 ${SOL_Y - 570} L 764 ${SOL_Y - 570} Z`} />
+      <path d={`M 720 ${SOL_Y - 400} Q 800 ${SOL_Y - 560} 880 ${SOL_Y - 400} Z`} />
+      <rect x={0} y={SOL_Y - 500} width={W} height={120} />
+    </g>
+    {p.nuit && <circle cx={800} cy={SOL_Y - 1020} r={12} fill="#ffe28a" opacity={(p.f % 30) < 15 ? 1 : 0.3} />}
+    {!p.nuit && <Oiseaux f={p.f} />}
+    {[0, 1, 2, 3].map((i) => (
+      <g key={i} stroke={T} strokeWidth={3}>
+        <path d={`M ${i * 290 - 60} ${SOL_Y - 380 + (i % 2) * 40} L ${i * 290 + 120} ${SOL_Y - 470 + (i % 2) * 40} L ${i * 290 + 300} ${SOL_Y - 380 + (i % 2) * 40} L ${i * 290 + 300} ${SOL_Y} L ${i * 290 - 60} ${SOL_Y} Z`} fill={p.nuit ? '#4a4f7a' : '#8a9bb0'} />
+        {[0, 1].map((k) => <rect key={k} x={i * 290 + 20 + k * 110} y={SOL_Y - 380 + (i % 2) * 40} width={60} height={70} fill={p.nuit ? '#ffd76a' : '#bfe3f7'} />)}
+        <rect x={i * 290 + 180} y={SOL_Y - 520 + (i % 2) * 40} width={46} height={90} fill="#b5654a" />
+        {[0, 1, 2].map((k) => <rect key={k} x={i * 290 + 184 + k * 14} y={SOL_Y - 540 + (i % 2) * 40} width={10} height={22} fill="#d98a5f" />)}
+      </g>
+    ))}
+    <rect y={SOL_Y} width={W} height={H - SOL_Y} fill={p.nuit ? '#3a3f66' : '#7d8ea3'} />
+    {Array.from({ length: 10 }).map((_, i) => <line key={i} x1={0} y1={SOL_Y + 30 + i * 70} x2={W} y2={SOL_Y + 10 + i * 70} stroke="rgba(0,0,0,0.12)" strokeWidth={4} />)}
+    <rect y={SOL_Y - 10} width={W} height={22} fill="#5f6f84" stroke={T} strokeWidth={3} />
+  </g>
+);
+
+const PoleNord: React.FC<P> = ({ f, nuit, tableau }) => (
+  <g>
+    <rect width={W} height={SOL_Y} fill={nuit ? '#141a3a' : '#bcd9ef'} />
+    {nuit && [0, 1, 2].map((i) => <path key={i} d={`M -100 ${300 + i * 60} Q 540 ${150 + i * 40 + Math.sin(f / 30 + i) * 40} 1180 ${320 + i * 50}`} stroke={['#44ff9a', '#7fe7ff', '#b48cff'][i]} strokeWidth={50} fill="none" opacity={0.25} />)}
+    <path d={`M 0 ${SOL_Y - 300} L 200 ${SOL_Y - 620} L 380 ${SOL_Y - 320} L 600 ${SOL_Y - 700} L 860 ${SOL_Y - 300} L 1080 ${SOL_Y - 560} L 1080 ${SOL_Y} L 0 ${SOL_Y} Z`} fill={nuit ? '#3a4470' : '#e8f1f8'} stroke={T} strokeWidth={3} />
+    <g stroke={T} strokeWidth={4}>
+      <rect x={140} y={SOL_Y - 380} width={520} height={380} fill="#b5654a" />
+      <path d={`M 100 ${SOL_Y - 380} L 400 ${SOL_Y - 560} L 700 ${SOL_Y - 380} Z`} fill="#fff" />
+      <rect x={340} y={SOL_Y - 220} width={120} height={220} fill={C.vert} />
+      <rect x={180} y={SOL_Y - 300} width={110} height={90} fill="#ffd76a" /><rect x={510} y={SOL_Y - 300} width={110} height={90} fill="#ffd76a" />
+      <rect x={180} y={SOL_Y - 470} width={440} height={60} fill={C.rouge} />
+    </g>
+    <text x={400} y={SOL_Y - 428} textAnchor="middle" fontFamily={POLICE_TITRE} fontSize={38} fill="#fff">{tableau || 'ATELIER DES LUTINS'}</text>
+    <g transform="translate(860 0)" stroke={T} strokeWidth={4}>
+      <rect x={-14} y={SOL_Y - 320} width={28} height={330} fill="#fff" />
+      {[0, 1, 2, 3, 4].map((i) => <rect key={i} x={-14} y={SOL_Y - 310 + i * 64} width={28} height={26} fill={C.rouge} strokeWidth={0} />)}
+      <circle cx={0} cy={SOL_Y - 330} r={20} fill={C.or} />
+    </g>
+    <rect y={SOL_Y} width={W} height={H - SOL_Y} fill={nuit ? '#c9d4e8' : '#f7fbff'} />
+    {Array.from({ length: 50 }).map((_, i) => <circle key={i} cx={(i * 211) % W} cy={((i * 97 + f * (1 + (i % 3))) % SOL_Y)} r={3 + (i % 4)} fill="#fff" opacity={0.9} />)}
+  </g>
+);
+
 export const DECORS: Record<string, React.FC<P>> = {
   bureau: Bureau, open_space: OpenSpace, reunion: Reunion, rue: Rue, agence: Agence, appartement: Appartement,
   villa: Villa, serveurs: Serveurs, cuisine: Cuisine, chambre: Chambre, cafe: Cafe, banque: Banque, parc: Parc, metro: Metro,
-  restaurant: Restaurant, aeroport: Aeroport, tabac: Tabac, salle_sport: SalleSport, formation: Formation, magasin: Magasin, hopital: Hopital, usine: Usine, chantier: Chantier, plage: Plage,
+  toits: Toits, pole_nord: PoleNord, restaurant: Restaurant, aeroport: Aeroport, tabac: Tabac, salle_sport: SalleSport, formation: Formation, magasin: Magasin, hopital: Hopital, usine: Usine, chantier: Chantier, plage: Plage,
 };
 
 export const Decor: React.FC<{ nom: string } & P> = ({ nom, ...p }) => {

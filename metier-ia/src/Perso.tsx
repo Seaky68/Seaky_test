@@ -309,6 +309,7 @@ export const Perso: React.FC<Props> = ({ a, humeur, action, f, x, y, echelle = 1
         {a.tenue === 'hoodie' && <path d="M -62 -300 Q -70 -360 0 -364 Q 70 -360 62 -300 Z" fill={assombrir(a.haut)} stroke={T} strokeWidth={3.5} />}
         {jambe(-1, p.jg)}{jambe(1, p.jd)}
         <Corps a={a} />
+        <path d="M -54 -292 Q -60 -292 -60 -280 L -50 -150 L 50 -150 L 60 -280 Q 60 -292 54 -292 Z" fill="url(#volCorps)" />
         <g transform={`rotate(${p.tete} 0 -300) translate(0 ${action === 'assis_triste' || action === 'pleure' ? 14 : 0})`}>
           <Cheveux a={a} f={ff} arriere />
           <rect x={-16} y={-318} width={32} height={30} fill={a.peau} stroke={T} strokeWidth={3} />
@@ -316,7 +317,7 @@ export const Perso: React.FC<Props> = ({ a, humeur, action, f, x, y, echelle = 1
           <ellipse cx={-72} cy={-366} rx={13} ry={18} fill={a.peau} stroke={T} strokeWidth={3.5} />
           <ellipse cx={72} cy={-366} rx={13} ry={18} fill={a.peau} stroke={T} strokeWidth={3.5} />
           <circle cx={0} cy={-372} r={72} fill={a.peau} stroke={T} strokeWidth={4} />
-          <path d="M 30 -430 A 72 72 0 0 1 58 -320 A 80 80 0 0 0 30 -430 Z" fill="rgba(0,0,0,0.08)" />
+          <circle cx={0} cy={-372} r={70} fill="url(#volTete)" />
           <path d="M -4 -366 Q 4 -356 -2 -350" stroke={T} strokeWidth={3.5} fill="none" strokeLinecap="round" opacity={0.7} />
           <Visage humeur={humeur} f={ff} a={a} action={action} />
           <Cheveux a={a} f={ff} />

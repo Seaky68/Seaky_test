@@ -13,6 +13,7 @@ export type Apparence = {
   tenue?: 'chemise' | 'tshirt' | 'blouse' | 'gilet' | 'tablier' | 'hoodie' | 'costume' | 'pull';
   accessoire?: 'aucun' | 'casquette' | 'bonnet' | 'ecouteurs' | 'boucles';
   chaussures?: string;
+  espece?: 'humain' | 'pigeon' | 'chat' | 'chien';
 };
 
 export type Carte = {
@@ -44,7 +45,8 @@ export type Scene = {
   succes?: { titre: string; debut: number; echec?: boolean } | null;
   confettis?: boolean;
   bulle?: { texte: string; debut: number } | null;
-  objets?: { nom: string; mode: 'main' | 'pose' | 'geant' | 'barre' | 'pluie' | 'orbite' | 'jete'; debut: number }[];
+  objets?: { nom: string; mode: 'main' | 'pose' | 'geant' | 'barre' | 'pluie' | 'orbite' | 'jete'; debut: number; vivant?: boolean }[];
+  animal?: { nom: 'pigeon' | 'chat' | 'chien'; humeur?: Humeur; action?: Action } | null;
   effet?: 'aucun' | 'pluie' | 'neige' | 'coeurs' | 'etoiles' | 'fumee' | 'zzz' | 'notes' | 'eclairs';
   camera?: 'normal' | 'zoom_visage' | 'recul' | 'travelling' | 'secousse';
 };

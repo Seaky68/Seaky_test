@@ -1,0 +1,22 @@
+{
+  "format": "absurde", "sujet": "Ta vie si ton chat payait la moitié du loyer",
+  "titre": "Ton chat paie la moitié du loyer",
+  "legende": "Ton chat paie maintenant la moitié du loyer… et il a des exigences 😾 Il paierait combien, le tien ?",
+  "hashtags": ["#humour", "#chat", "#colocation", "#absurde", "#pourtoi"],
+  "perso": {"peau": "#f1c27d", "cheveux": "#4a2f1d", "haut": "#2a9d8f", "bas": "#3d405b", "coiffure": "queue", "tenue": "hoodie", "accessoire": "aucun", "chaussures": "#f1efe8", "lunettes": false, "barbe": false},
+  "scenes": [
+    {"texte": "Ton chat paie maintenant la moitié du loyer. Et il a des exigences.", "decor": "appartement", "age": 1, "compteur_label": "JOUR", "humeur": "surpris", "action": "idle", "etiquette": "COLOC : LE CHAT", "animal": {"nom": "chat", "humeur": "fier", "action": "idle"}, "objets": [{"nom": "liasse", "mode": "pose", "mot": "loyer"}], "camera": "recul"},
+    {"texte": "Premier jour. Il exige un tabouret à son nom. Et des croquettes bio.", "decor": "cuisine", "age": 1, "compteur_label": "JOUR", "humeur": "inquiet", "action": "reflechit", "animal": {"nom": "chat", "humeur": "content", "action": "idle"}, "carte": {"titre": "SA PART DU LOYER", "valeur": "1 SOURIS", "note": "statistique 100 % inventée", "mot": "croquettes"}},
+    {"texte": "Jour trois. Il organise une réunion de colocation. À trois heures du matin.", "decor": "chambre", "nuit": true, "age": 3, "compteur_label": "JOUR", "humeur": "neutre", "action": "dort", "animal": {"nom": "chat", "humeur": "surpris", "action": "salue"}, "objets": [{"nom": "reveil", "mode": "pose", "mot": "trois", "vivant": true}], "camera": "zoom_visage"},
+    {"texte": "Ordre du jour : ton canapé. Il le veut. En entier.", "decor": "appartement", "age": 3, "compteur_label": "JOUR", "humeur": "triste", "action": "assis_triste", "animal": {"nom": "chat", "humeur": "fier", "action": "celebre"}, "succes": {"titre": "CANAPÉ PERDU", "echec": true, "mot": "entier"}},
+    {"texte": "Jour sept. Il a imprimé un règlement intérieur.", "decor": "bureau", "age": 7, "compteur_label": "JOUR", "humeur": "surpris", "action": "choque", "animal": {"nom": "chat", "humeur": "fier", "action": "idle"}, "objets": [{"nom": "facture", "mode": "geant", "mot": "règlement", "vivant": true}]},
+    {"texte": "Article un : on ne touche pas au carton. Article deux : on ne touche pas au carton.", "decor": "appartement", "age": 7, "compteur_label": "JOUR", "humeur": "inquiet", "action": "idle", "objets": [{"nom": "colis", "mode": "barre", "mot": "carton"}], "camera": "secousse"},
+    {"texte": "Article trois… le carton.", "decor": "appartement", "age": 7, "compteur_label": "JOUR", "humeur": "neutre", "action": "pointe", "animal": {"nom": "chat", "humeur": "content", "action": "idle"}, "objets": [{"nom": "colis", "mode": "pose", "mot": "carton", "vivant": true}]},
+    {"texte": "Jour quinze. Tu rentres. Il a invité un pote.", "decor": "toits", "age": 15, "compteur_label": "JOUR", "humeur": "surpris", "action": "marche", "animal": {"nom": "pigeon", "humeur": "content", "action": "danse"}},
+    {"texte": "Le pigeon dort dans ton lit. Le chat dit que c'est dans le contrat.", "decor": "chambre", "age": 15, "compteur_label": "JOUR", "humeur": "triste", "action": "pleure", "animal": {"nom": "pigeon", "humeur": "fier", "action": "dort"}, "carte": {"titre": "TES DROITS DANS L'APPART", "valeur": "2 %", "note": "statistique 100 % inventée", "mot": "contrat"}, "effet": "pluie"},
+    {"texte": "Jour trente. Le loyer tombe. Le chat paie… en compliments.", "decor": "banque", "age": 30, "compteur_label": "JOUR", "humeur": "surpris", "action": "idle", "animal": {"nom": "chat", "humeur": "fier", "action": "danse"}, "objets": [{"nom": "coeur", "mode": "pluie", "mot": "compliments"}], "succes": {"titre": "LOYER PAYÉ… OU PAS", "mot": "paie"}},
+    {"texte": "Le propriétaire accepte. Il adore le chat. Toi, il te demande de partir.", "decor": "agence", "age": 31, "compteur_label": "JOUR", "humeur": "triste", "action": "assis_triste", "animal": {"nom": "chat", "humeur": "fier", "action": "celebre"}, "tableau": "À LOUER", "effet": "eclairs", "camera": "travelling"},
+    {"texte": "Et toi, ton chat, il paierait combien de loyer ? Dis-le en commentaire.", "decor": "rue", "age": 32, "compteur_label": "JOUR", "humeur": "content", "action": "salue", "animal": {"nom": "chat", "humeur": "fier", "action": "idle"}, "bulle": {"texte": "C'EST MOI LE CHEF", "mot": "toi"}}
+  ],
+  "sources": ["Entièrement fictif : vidéo humoristique"]
+}

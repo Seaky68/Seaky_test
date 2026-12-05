@@ -7,6 +7,8 @@ import { Bulle, Carte, Confettis, Etiquette, PastilleAge, PastilleVerte, SousTit
 import { C, H, PIEDS_Y, W } from './theme';
 import { Binaire, Emote } from './Emotes';
 import { Effet, EmoteAction, ObjetScene } from './Effets';
+import { Animal } from './Animaux';
+import { PremierPlan, Volumes } from './Profondeur';
 import type { Apparence, Plan, Scene as SceneT } from './types';
 
 // Polices intégrées en base64 : aucun chargement réseau, donc aucun blocage pendant le rendu
@@ -39,6 +41,9 @@ const figurant = (i: number): Apparence => ({
   lunettes: i % 3 === 2,
 });
 
+const P3D = 1600; // perspective de la caméra (px)
+const Z_FOND = 380; // profondeur du décor
+const Z_AVANT = 240; // profondeur du premier plan
 const O = 8; // chevauchement (frames) pour les transitions entre scènes
 
 const Scene: React.FC<{ s: SceneT; perso: Apparence; precedente?: SceneT; index: number }> = ({ s, perso, precedente, index }) => {
@@ -105,23 +110,45 @@ const Scene: React.FC<{ s: SceneT; perso: Apparence; precedente?: SceneT; index:
   return (
     <AbsoluteFill style={{ overflow: 'hidden', ...entree }}>
       <AbsoluteFill style={{ transform: `scale(${1 + zoomCam})`, transformOrigin: origine }}>
-      <AbsoluteFill style={{ transform: `translate(${derive + sx}px, ${sy}px) scale(${zoom})`, transformOrigin: '50% 62%' }}>
-        <Decor nom={s.decor} f={f} nuit={s.nuit} tableau={s.tableau} />
+      {/* Monde en 3D : décor au fond (flou), personnages au milieu, premier plan devant (flou). La caméra tourne et avance. */}
+      <AbsoluteFill style={{ perspective: `${P3D}px`, perspectiveOrigin: '50% 60%' }}>
+      <AbsoluteFill style={{ transformStyle: 'preserve-3d', transformOrigin: '50% 62%',
+        transform: `translate3d(${derive * 1.0 + sx}px, ${sy}px, ${(zoom - 1) * P3D * 0.85}px) rotateY(${derive * 0.1}deg) rotateX(${0.8 + Math.sin(f / 70) * 0.4}deg)` }}>
+        <AbsoluteFill style={{ transform: `translateZ(${-Z_FOND}px) scale(${((P3D + Z_FOND) / P3D) * 1.13})` }}>
+          <Decor nom={s.decor} f={f} nuit={s.nuit} tableau={s.tableau} />
+          {/* brume légère : le fond paraît plus loin (moins coûteux qu'un flou) */}
+          <AbsoluteFill style={{ background: s.nuit ? 'rgba(20,22,50,0.16)' : 'linear-gradient(rgba(235,242,250,0.10), rgba(235,242,250,0.22) 60%, rgba(0,0,0,0) 72%)' }} />
+        </AbsoluteFill>
+        <AbsoluteFill>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0 }}>
+          <Volumes />
           {Array.from({ length: nb }).map((_, i) => (
             <Perso key={i} a={figurant(i)} humeur={humeur === 'triste' || humeur === 'inquiet' ? 'inquiet' : humeur === 'fier' ? 'content' : 'content'}
               action={actionFig as SceneT['action']} f={f} decalage={i * 13} retourne={posFig[i] > 540}
               x={posFig[i] + (nouveauDecor && index > 0 ? interpolate(f, [-O, 18 + i * 4], [i % 2 ? 400 : -400, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.quad) }) : 0)}
               y={PIEDS_Y - 40} echelle={0.82} />
           ))}
-          <Perso a={perso} humeur={humeur} action={action} f={f} x={px} y={PIEDS_Y} echelle={1.08} objetMain={enMain?.nom} />
+          {s.animal && s.animal.nom && <Animal nom={s.animal.nom} humeur={s.animal.humeur ?? 'content'} action={(s.animal.action ?? 'idle') as SceneT['action']} f={f + 7} x={px > 540 ? px - 300 : px + 300} y={PIEDS_Y + 10} echelle={0.75} retourne={px > 540} />}
+          {perso.espece && perso.espece !== 'humain'
+            ? <Animal nom={perso.espece} humeur={humeur} action={action} f={f} x={px} y={PIEDS_Y} echelle={1.15} objetMain={enMain?.nom} a={perso} />
+            : <Perso a={perso} humeur={humeur} action={action} f={f} x={px} y={PIEDS_Y} echelle={1.08} objetMain={enMain?.nom} />}
           <Emote humeur={humeur} action={action} f={Math.max(0, f)} x={px + 20} y={PIEDS_Y - 610} />
           <EmoteAction action={action} f={Math.max(0, f)} x={px} y={PIEDS_Y - 560} />
           {robot && <Robot mode={robot} f={f} x={790} y={PIEDS_Y + robotY} />}
           {robot === 'remplace' && <Binaire f={f} x={790} y={PIEDS_Y + robotY} />}
-          {objets.filter((ob) => ob.mode !== 'main').map((ob, i) => <ObjetScene key={i} nom={ob.nom} mode={ob.mode} d={f - (ob.debut - s.debut)} px={px} />)}
+          {objets.filter((ob) => ob.mode !== 'main').map((ob, i) => <ObjetScene key={i} nom={ob.nom} mode={ob.mode} vivant={ob.vivant} d={f - (ob.debut - s.debut)} px={px} />)}
           <Effet nom={s.effet} f={f} />
         </svg>
+        </AbsoluteFill>
+        <AbsoluteFill style={{ transform: `translateZ(${Z_AVANT}px) scale(${(P3D - Z_AVANT) / P3D})` }}>
+          {/* premier plan dessiné en petit, flouté, puis agrandi : même rendu qu'un gros flou, 16 fois moins de calcul */}
+          <div style={{ position: 'absolute', left: 0, top: 0, width: W / 4, height: H / 4, transform: 'scale(4)', transformOrigin: '0 0', filter: 'blur(1.8px)' }}>
+            <div style={{ width: W, height: H, transform: 'scale(0.25)', transformOrigin: '0 0' }}>
+              <PremierPlan decor={s.decor} f={f} nuit={s.nuit} />
+            </div>
+          </div>
+        </AbsoluteFill>
+      </AbsoluteFill>
       </AbsoluteFill>
       </AbsoluteFill>
       {flashBlanc > 0 && <AbsoluteFill style={{ background: '#fff', opacity: flashBlanc }} />}

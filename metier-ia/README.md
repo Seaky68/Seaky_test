@@ -7,13 +7,18 @@
 | Ta vie selon ton salaire | `salaire` | « Tu gagnes le SMIC… » | ÂGE 25 → 65 |
 | Ta vie si tu arrêtes… | `arrete` | « Tu arrêtes la cigarette… » | MINUTE → HEURE → JOUR → AN |
 | Ta vie si tu épargnes… | `epargne` | « 50 € par mois dès 20 ans… » | ÂGE départ → 65 |
+| Ta vie si… (absurde) | `absurde` | « Ton chat paie la moitié du loyer… » | libre (JOUR, CROQUETTES…) |
+
+Le format **absurde** n'est pas dans la rotation par défaut, pour ne pas brouiller ton compte actuel. Pour le tester :
+lance-le à la main (Run workflow → format `absurde`), ou, sur un deuxième compte, duplique le dépôt et mets la variable
+`ROTATION` à `absurde`. Ses chiffres sont toujours visiblement inventés et marqués « statistique 100 % inventée ».
 
 Pour l'épargne, les montants sont **calculés exactement par le programme** (intérêts composés), et Claude ne fait que les raconter.
 Pour la santé et l'argent, Claude utilise une banque de chiffres sourcés (Tabac info service, INSEE, service-public.fr…),
 et un deuxième passage vérifie tout.
 
 ## Choisir les formats
-- Par défaut, la rotation suit l'ordre métier IA → salaire → arrêter → épargne.
+- Par défaut, la rotation suit l'ordre métier IA → salaire → arrêter → épargne (l'absurde est à part).
 - Variable `ROTATION` : la liste des formats actifs, séparés par des virgules. Exemple : `metier-ia,arrete` pour n'alterner qu'entre ces deux-là.
 - Lancement manuel : dans **Run workflow**, choisis le format et, si tu veux, un sujet précis.
 - Les sujets de chaque format sont dans `data/sujets/` (un fichier par format). Ajoute ou retire des lignes librement.
@@ -91,16 +96,21 @@ La légende de chaque vidéo sur Telegram indique aussi la voix réellement util
 - `pipeline/` : script Claude, vérification, voix, sons, plan d'animation, envoi Telegram.
 
 ## Ce que Claude peut mettre en scène
-- **24 décors** : bureau, open_space, reunion, rue, agence, appartement, villa (piscine), cuisine, chambre, cafe, restaurant, banque,
+- **26 décors** : toits (de Paris), pole_nord, bureau, open_space, reunion, rue, agence, appartement, villa (piscine), cuisine, chambre, cafe, restaurant, banque,
   parc, metro, aeroport, tabac, salle_sport, serveurs, formation, magasin, hopital, usine, chantier, plage (jour ou nuit).
-- **36 objets animés** (cigarette qui fume, billets, pièces qui tournent, téléphone avec notifications, café fumant, cœur qui bat,
+- **40 objets animés** (dont frigo, caddie, baguette, chaussette) (cigarette qui fume, billets, pièces qui tournent, téléphone avec notifications, café fumant, cœur qui bat,
   poumons qui respirent, réveil qui sonne, voiture, valise, facture « À PAYER »…). Ils peuvent être tenus en main, flotter à côté,
   apparaître en gros plan, être barrés (interdit), tomber du ciel en pluie, tourner autour de la tête ou être jetés.
 - **18 actions** : marcher, courir, sauter, danser, célébrer, applaudir, saluer, montrer du doigt, téléphoner, boire, taper au clavier,
   réfléchir, tousser, dormir, pleurer, être choqué, être abattu…
 - **Effets** : pluie, neige, cœurs, étoiles, fumée, orage. **Caméra** : gros plan sur le visage, recul, travelling, secousse.
 - **Transitions** : glissé, cercle, zoom, rideau, flash, coupe.
-- **Personnages** : 8 tenues (dont hoodie et costume), 10 coiffures, accessoires (casquette, bonnet, écouteurs, boucles d'oreilles).
+- **Personnages** : 8 tenues (dont hoodie et costume), 10 coiffures, accessoires (casquette, bonnet, écouteurs, boucles d'oreilles),
+  ombrage en volume. **Animaux** : pigeon, chat, chien, comme compagnon ou comme personnage principal (« tu es un pigeon »).
+- **Objets vivants** : n'importe quel objet peut avoir des yeux et une bouche (le frigo qui juge, le réveil qui démissionne).
+- **Profondeur 3D** : le décor est au fond (avec une légère brume), les personnages au milieu, et des éléments flous au premier plan.
+  La caméra tourne et avance dans cet espace, donc chaque plan bouge à sa propre vitesse.
+- Rendu un peu plus long qu'avant à cause de la 3D (≈ 10 min par vidéo sur GitHub au lieu de 5) : le délai maximal passe à 60 min.
 
 ## Conseil TikTok
 Active l'étiquette « contenu généré par IA » à la publication, comme sur la vidéo de référence.

@@ -4,11 +4,12 @@ import json
 from claude import appeler_json
 
 DECORS = ("bureau, open_space, reunion, rue, agence, appartement, villa, cuisine, chambre, cafe, restaurant, banque, parc, metro, "
-          "aeroport, tabac (bureau de tabac-presse), salle_sport, serveurs, formation, magasin, hopital, usine, chantier, plage")
+          "aeroport, tabac (bureau de tabac-presse), salle_sport, serveurs, formation, magasin, hopital, usine, chantier, plage, "
+          "toits (toits de Paris), pole_nord (atelier du Père Noël sous la neige)")
 OBJETS = ("cigarette, paquet (de cigarettes), billet, liasse (de billets), piece, tirelire, telephone, cafe, verre_vin, biere, pizza, "
           "livraison (sac de livreur), colis, carte_bancaire, facture, ordinateur, valise, voiture, maison, cle, cadeau, trophee, diplome, "
           "calculatrice, sac_courses, coeur, poumons, ticket (à gratter), manette, reveil, livre, medaille, courbe (graphique qui monte), "
-          "outil, croissant, lit")
+          "outil, croissant, lit, frigo, caddie, baguette, chaussette")
 
 # ---------------------------------------------------------------- partie commune
 COMMUN = f"""Tu écris des scripts de vidéos TikTok verticales en français, série « Ta vie si… ».
@@ -41,6 +42,8 @@ MISE EN SCÈNE (champs de chaque scène)
   "geant" (gros plan au centre, pour insister), "barre" (gros plan barré d'un cercle rouge : interdit / arrêté),
   "pluie" (des dizaines qui tombent du ciel : billets, pièces, cœurs), "orbite" (3 exemplaires tournent autour de la tête),
   "jete" (il le jette au loin). Pas de "geant"/"barre" dans une scène qui a déjà une carte.
+  Ajoute "vivant": true pour donner un visage à l'objet (un frigo qui juge, un réveil qui démissionne…).
+- "animal" (facultatif) : un compagnon à côté du personnage : {{"nom": "pigeon|chat|chien", "humeur": "...", "action": "..."}}.
 - "effet" (facultatif, 2 à 4 scènes) : aucun | pluie (météo, tristesse) | neige | coeurs | etoiles | fumee | eclairs (orage, coup dur).
 - "camera" (facultatif, varie) : normal | zoom_visage (gros plan sur une émotion) | recul (révélation) | travelling | secousse (tension).
 - "robot" : aucun | aide | menace | remplace (un robot IA ; mets "aucun" sauf si le sujet parle d'IA)
@@ -58,6 +61,7 @@ MISE EN SCÈNE (champs de chaque scène)
   "tenue" : chemise | tshirt | hoodie | pull | costume | blouse | gilet | tablier ;
   "coiffure" : court | frange | meche | degrade | afro | boucle | long | queue | chignon | chauve ;
   "accessoire" : aucun | casquette | bonnet | ecouteurs | boucles ; "chaussures" : une couleur hexadécimale.
+  "espece" : humain (défaut) | pigeon | chat | chien — si le spectateur EST un animal (« Ta vie si tu étais un pigeon »).
 
 Réponds UNIQUEMENT avec un JSON valide, sans texte autour."""
 
@@ -149,6 +153,31 @@ FORMATS = {
 }
 
 
+FORMATS["absurde"] = {
+    "nom": "Ta vie si… (absurde)",
+    "consigne": """FORMAT « TA VIE SI… » VERSION ABSURDE — sujet = une situation absurde. BUT : faire RIRE et donner envie
+d'envoyer la vidéo à un pote. Même mise en scène « sérieuse » que la série (compteur, cartes, succès débloqués) : c'est le
+décalage entre le ton sérieux et l'absurde qui fait rire.
+- Accroche : la prémisse absurde posée le plus sérieusement du monde, dès la 1ʳᵉ phrase
+  (« Ton chat paie maintenant la moitié du loyer. Il a des exigences. »).
+- Mécaniques comiques à utiliser :
+  • ESCALADE : chaque scène pousse l'absurde un cran plus loin, avec sa propre logique interne qui reste cohérente.
+  • SÉRIEUX TOTAL : le narrateur raconte tout comme un documentaire ou une vraie tranche de vie, sans jamais rire de ses blagues.
+  • DÉTAIL HYPER PRÉCIS : l'absurde est drôle quand il est concret (« Il exige des croquettes bio et un tabouret à son nom. »).
+  • RÈGLE DE TROIS : deux éléments normaux, le troisième absurde.
+  • RUNNING GAG : un élément qui revient 2 ou 3 fois, de plus en plus fort.
+  • CHUTE INATTENDUE à la fin, puis une question qui fait commenter (« Et toi, ton chat, il paierait combien ? »).
+- Humour bienveillant : on rit de la situation, jamais d'un groupe de personnes, d'une personne réelle, d'une marque réelle,
+  d'un handicap, d'une origine ou d'une religion. Rien de vulgaire, rien de dangereux à imiter.
+- CHIFFRES : uniquement des chiffres VISIBLEMENT absurdes, que personne ne peut prendre pour vrais
+  (« 3 CROQUETTES DE LOYER », « 87 % DES PIGEONS ONT UN CDI »). Note de la carte obligatoire : « statistique 100 % inventée ».
+  Jamais de faux chiffre réaliste sur un vrai sujet (santé, argent, emploi).
+- Compteur libre et drôle avec "compteur_label" : JOUR, ÂGE, CROQUETTES, NIVEAU DE STRESS… (valeur = nombre entier).
+- Utilise beaucoup les objets "vivant": true, les animaux ("animal" ou "espece" du personnage), les effets et la caméra.""",
+    "hashtags": "#humour #absurde #drole #pourtoi #fyp",
+}
+
+
 # ---------------------------------------------------------------- simulation d'épargne (calculs exacts en Python)
 def _eur(x: float) -> str:
     return f"{round(x):,}".replace(",", " ") + " €"
@@ -212,6 +241,8 @@ On te donne les consignes du format et un script JSON. Vérifie :
 2. Les scènes futures ont "projection": true : l'écran affiche déjà « PROJECTION ». La narration peut rester affirmative et vivante :
    NE LA METS PAS au conditionnel, n'ajoute pas de « peut-être », ne touche pas à l'accroche.
 3. Rien de culpabilisant, moqueur ou dangereux ; pas de conseil médical ou financier personnalisé ; pas de poids/calories.
+   Format absurde : les chiffres doivent être VISIBLEMENT absurdes, avec « statistique 100 % inventée » en note ; aucune moquerie
+   d'un groupe, d'une personne ou d'une marque réelle. Ne cherche PAS à rendre l'absurde réaliste : garde l'humour intact.
 4. Le texte lu écrit les nombres en lettres ; chaque "mot" de carte/succès/bulle apparaît bien dans le "texte" de sa scène.
 5. Les champs respectent les valeurs autorisées.
 Corrige seulement ce qui pose problème (remplace un chiffre douteux par un chiffre fiable des consignes ou supprime la carte).

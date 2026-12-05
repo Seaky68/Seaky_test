@@ -20,7 +20,8 @@ import voix  # noqa: E402
 
 DOSSIER_SUJETS = os.path.join(RACINE, "data", "sujets")
 HISTO = os.path.join(RACINE, "data", "historique.txt")
-ORDRE = ["metier-ia", "salaire", "arrete", "epargne"]
+ORDRE = ["metier-ia", "salaire", "arrete", "epargne", "absurde"]
+ROTATION_DEFAUT = "metier-ia,salaire,arrete,epargne"  # l'absurde se teste à part (variable ROTATION ou choix manuel)
 
 
 def lignes(p):
@@ -42,7 +43,7 @@ def choisir_format() -> str:
     voulu = os.environ.get("FORMAT", "auto")
     if voulu in ORDRE:
         return voulu
-    actifs = [f for f in os.environ.get("ROTATION", ",".join(ORDRE)).split(",") if f in ORDRE] or ORDRE
+    actifs = [f for f in os.environ.get("ROTATION", ROTATION_DEFAUT).split(",") if f in ORDRE] or ORDRE
     h = historique()
     if not h or h[-1][0] not in actifs:
         return actifs[0]
@@ -62,6 +63,7 @@ def choisir_sujet(fmt: str) -> str:
         "metier-ia": "des métiers très courants en France (que beaucoup de gens exercent)",
         "salaire": "des situations de salaire ou des comparaisons de niveaux de vie en France (ex. « Ta vie au SMIC à Lyon »)",
         "arrete": "des habitudes du quotidien qu'on peut arrêter (pas de régime, pas de poids), ex. « le scroll au lit »",
+        "absurde": "des sujets absurdes et drôles « Ta vie si… » (animaux, objets du quotidien qui ont une vie, situations du quotidien poussées à l'extrême), ex. « Ta vie si ton chat payait la moitié du loyer »",
     }[fmt]
     rep = appeler_json("Tu proposes des sujets de vidéos TikTok. Réponds en JSON.",
                        f"Donne 20 nouveaux sujets : {consignes}, absents de cette liste : {', '.join(sorted(faits))}. "

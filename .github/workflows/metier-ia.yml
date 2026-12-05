@@ -11,7 +11,7 @@ on:
       format:
         description: "Format (auto = rotation)"
         type: choice
-        options: [auto, metier-ia, salaire, arrete, epargne]
+        options: [auto, metier-ia, salaire, arrete, epargne, absurde]
         default: auto
       sujet:
         description: "Forcer un sujet (laisser vide = au hasard dans data/sujets/)"
@@ -27,7 +27,7 @@ permissions:
 jobs:
   video:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: metier-ia

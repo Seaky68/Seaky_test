@@ -23,3 +23,4 @@ epargne|90|25|5|ton café du matin
 metier-ia|Avocat
 salaire|Même journée : SMIC ou 3 000 € net
 absurde|Ta vie si ton chat payait la moitié du loyer
+absurde|Ton métier face à l'IA… mais tu es le Père Noël

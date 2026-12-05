@@ -21,7 +21,7 @@ import voix  # noqa: E402
 DOSSIER_SUJETS = os.path.join(RACINE, "data", "sujets")
 HISTO = os.path.join(RACINE, "data", "historique.txt")
 ORDRE = ["metier-ia", "salaire", "arrete", "epargne", "absurde"]
-ROTATION_DEFAUT = "metier-ia,salaire,arrete,epargne"  # l'absurde se teste à part (variable ROTATION ou choix manuel)
+ROTATION_DEFAUT = "absurde"  # seulement l'absurde ; pour réactiver les sujets sérieux : variable ROTATION (ex. metier-ia,salaire,arrete,epargne)
 
 
 def lignes(p):

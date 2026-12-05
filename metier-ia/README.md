@@ -9,16 +9,15 @@
 | Ta vie si tu épargnes… | `epargne` | « 50 € par mois dès 20 ans… » | ÂGE départ → 65 |
 | Ta vie si… (absurde) | `absurde` | « Ton chat paie la moitié du loyer… » | libre (JOUR, CROQUETTES…) |
 
-Le format **absurde** n'est pas dans la rotation par défaut, pour ne pas brouiller ton compte actuel. Pour le tester :
-lance-le à la main (Run workflow → format `absurde`), ou, sur un deuxième compte, duplique le dépôt et mets la variable
-`ROTATION` à `absurde`. Ses chiffres sont toujours visiblement inventés et marqués « statistique 100 % inventée ».
+Par défaut, **seul le format absurde** est produit. Les formats sérieux restent disponibles : lance-les à la main
+(Run workflow → choix du format), ou réactive-les avec la variable `ROTATION` (ex. `metier-ia,salaire,arrete,epargne`). Ses chiffres sont toujours visiblement inventés et marqués « statistique 100 % inventée ».
 
 Pour l'épargne, les montants sont **calculés exactement par le programme** (intérêts composés), et Claude ne fait que les raconter.
 Pour la santé et l'argent, Claude utilise une banque de chiffres sourcés (Tabac info service, INSEE, service-public.fr…),
 et un deuxième passage vérifie tout.
 
 ## Choisir les formats
-- Par défaut, la rotation suit l'ordre métier IA → salaire → arrêter → épargne (l'absurde est à part).
+- Par défaut, seul le format `absurde` tourne. Variable `ROTATION` pour choisir d'autres formats.
 - Variable `ROTATION` : la liste des formats actifs, séparés par des virgules. Exemple : `metier-ia,arrete` pour n'alterner qu'entre ces deux-là.
 - Lancement manuel : dans **Run workflow**, choisis le format et, si tu veux, un sujet précis.
 - Les sujets de chaque format sont dans `data/sujets/` (un fichier par format). Ajoute ou retire des lignes librement.

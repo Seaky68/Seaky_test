@@ -21,3 +21,4 @@ salaire|Ta vie de retraité avec 1 200 € par mois
 arrete|les abonnements que tu n'utilises pas
 epargne|90|25|5|ton café du matin
 metier-ia|Avocat
+salaire|Même journée : SMIC ou 3 000 € net

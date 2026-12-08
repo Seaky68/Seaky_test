@@ -59,4 +59,5 @@ export type Plan = {
   perso: Apparence;
   scenes: Scene[];
   mots: Mot[];
+  style3d?: 'jouet' | 'diorama' | 'cel';
 };

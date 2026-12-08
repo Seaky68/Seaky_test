@@ -89,20 +89,13 @@ def telegram(video: str, legende: str):
     print("[telegram] envoyé")
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--demo", help="script JSON déjà écrit (saute Claude)")
-    ap.add_argument("--format", help="metier-ia | salaire | arrete | epargne (sinon rotation automatique)")
-    ap.add_argument("--sujet", "--metier", dest="sujet", help="forcer un sujet")
-    args = ap.parse_args()
+TRAVAIL = os.path.join(RACINE, "travail")
 
-    ident = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-    dossier_pub = os.path.join(RACINE, "public", "rendu", ident)
-    sortie = os.path.join(RACINE, "sortie", ident)
-    os.makedirs(dossier_pub, exist_ok=True)
-    os.makedirs(sortie, exist_ok=True)
 
-    # 1. Script
+def preparer(args) -> None:
+    """Étape 1 : script (Claude), vérification, voix, sons, plan d'animation. Tout est rangé dans travail/."""
+    shutil.rmtree(TRAVAIL, ignore_errors=True)
+    os.makedirs(TRAVAIL, exist_ok=True)
     sujet = None
     from script import FORMATS
     if args.demo:
@@ -120,13 +113,12 @@ def main():
         print(f"[script] format : {fmt} | sujet : {sujet}")
         script = ecrire(fmt, sujet, [s for f, s in historique() if f == fmt])
         script = verifier(script)
-    json.dump(script, open(os.path.join(sortie, "script.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    json.dump(script, open(os.path.join(TRAVAIL, "script.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
-    # 2. Voix
+    # voix + respirations (entre les scènes, et plus courtes entre deux phrases d'une même scène)
     texte = planif.texte_complet(script)
-    voix_mp3 = os.path.join(dossier_pub, "voix.mp3")
+    voix_mp3 = os.path.join(TRAVAIL, "voix.mp3")
     mots = voix.generer(texte, voix_mp3)
-    # respirations : entre les scènes, et plus courtes entre deux phrases d'une même scène
     pauses, i = {}, 0
     p_scene, p_phrase = float(os.environ.get("PAUSE_SCENES", "0.4")), float(os.environ.get("PAUSE_PHRASES", "0.15"))
     for sc in script["scenes"]:
@@ -139,28 +131,13 @@ def main():
     mots = sons.aerer(voix_mp3, mots, pauses)
     print(f"[voix] {len(mots)} mots, {mots[-1]['fin']:.1f} s")
 
-    # 3. Plan + sons
-    audio_rel = f"rendu/{ident}/audio.mp3"
+    # plan d'animation + mixage
     plan, evts, duree = planif.construire(script, mots, None)
-    sons.mixer(voix_mp3, evts, duree, os.path.join(RACINE, "public", audio_rel), os.path.join(RACINE, "musique"))
-    props = os.path.join(sortie, "plan.json")
-    json.dump(plan, open(props, "w", encoding="utf-8"), ensure_ascii=False)
+    plan["style3d"] = os.environ.get("STYLE_3D", "cel")
+    sons.mixer(voix_mp3, evts, duree, os.path.join(TRAVAIL, "audio.mp3"), os.path.join(RACINE, "musique"))
+    json.dump(plan, open(os.path.join(TRAVAIL, "plan.json"), "w", encoding="utf-8"), ensure_ascii=False)
 
-    # 4. Animation
-    video = os.path.join(sortie, "video.mp4")
-    muette = os.path.join(sortie, "muette.mp4")
-    cmd = ["npx", "remotion", "render", "src/index.ts", "Short", muette, f"--props={props}", "--codec=h264", "--crf=20", "--log=error",
-           f"--concurrency={os.environ.get('CONCURRENCE', str(os.cpu_count() or 2))}"]
-    if os.environ.get("NAVIGATEUR"):
-        cmd.append(f"--browser-executable={os.environ['NAVIGATEUR']}")
-    print("[rendu] Remotion…")
-    subprocess.run(cmd, cwd=RACINE, check=True)
-    # le son (voix + bruitages + musique) est ajouté ensuite avec ffmpeg
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", muette, "-i", os.path.join(RACINE, "public", audio_rel),
-                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", video], check=True)
-    os.remove(muette)
-
-    # 5. Légende + envoi
+    # légende
     sources = script.get("sources") or []
     legende = f"{script.get('legende', '')}\n\n{' '.join(script.get('hashtags', []))}"
     if sources:
@@ -169,15 +146,85 @@ def main():
         legende += "\n(Années futures : projection imaginée)"
     if fmt == "epargne":
         legende += "\nCeci n'est pas un conseil financier : rendement hypothétique, non garanti."
-    open(os.path.join(sortie, "legende.txt"), "w", encoding="utf-8").write(legende)
-    print(legende)
-    telegram(video, f"🎬 {FORMATS[fmt]['nom']} : {script.get('sujet')}\n🎙️ {voix.MOTEUR}\n\n{legende}")
+    meta = {"format": fmt, "nom_format": FORMATS[fmt]["nom"], "sujet": sujet, "titre": script.get("sujet"), "moteur": voix.MOTEUR,
+            "legende": legende, "demo": bool(args.demo), "total": plan["total"]}
+    json.dump(meta, open(os.path.join(TRAVAIL, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    # les listes de sujets ont pu être complétées par Claude : on les transmet à l'étape finale (qui enregistre l'historique)
+    shutil.copytree(DOSSIER_SUJETS, os.path.join(TRAVAIL, "sujets"), dirs_exist_ok=True)
+    print(f"[préparer] ok : {plan['total']} images ({plan['total'] / 30:.1f} s), style {plan['style3d']}")
 
-    if not args.demo:
+
+def rendre(part: int, sur: int) -> None:
+    """Étape 2 : rendu d'un morceau de la vidéo (part sur « sur »), sans le son."""
+    plan_json = os.path.join(TRAVAIL, "plan.json")
+    total = json.load(open(plan_json, encoding="utf-8"))["total"]
+    taille = -(-total // sur)
+    a, b = part * taille, min(total, (part + 1) * taille) - 1
+    if a > b:
+        print(f"[rendu] morceau {part} vide")
+        return
+    os.makedirs(os.path.join(TRAVAIL, "morceaux"), exist_ok=True)
+    sortie = os.path.join(TRAVAIL, "morceaux", f"morceau_{part:02d}.mp4")
+    compo = "Short" if os.environ.get("RENDU", "3d") == "2d" else "Short3D"
+    cmd = ["npx", "remotion", "render", "src/index.ts", compo, sortie, f"--props={plan_json}", f"--frames={a}-{b}",
+           "--codec=h264", "--crf=20", "--log=error", f"--concurrency={os.environ.get('CONCURRENCE', str(os.cpu_count() or 2))}",
+           "--timeout=120000"]
+    if compo == "Short3D":
+        cmd.append(f"--gl={os.environ.get('GL', 'swangle')}")
+    if os.environ.get("NAVIGATEUR"):
+        cmd.append(f"--browser-executable={os.environ['NAVIGATEUR']}")
+    print(f"[rendu] {compo}, morceau {part + 1}/{sur} : images {a} à {b}")
+    subprocess.run(cmd, cwd=RACINE, check=True)
+
+
+def assembler() -> None:
+    """Étape 3 : recolle les morceaux, ajoute le son, envoie sur Telegram, met à jour l'historique."""
+    meta = json.load(open(os.path.join(TRAVAIL, "meta.json"), encoding="utf-8"))
+    dossier = os.path.join(TRAVAIL, "morceaux")
+    morceaux = sorted(f for f in os.listdir(dossier) if f.endswith(".mp4"))
+    liste = os.path.join(dossier, "liste.txt")
+    open(liste, "w").write("".join(f"file '{m}'\n" for m in morceaux))
+    muette = os.path.join(TRAVAIL, "muette.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", liste, "-c", "copy", muette], check=True)
+    ident = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    sortie = os.path.join(RACINE, "sortie", ident)
+    os.makedirs(sortie, exist_ok=True)
+    video = os.path.join(sortie, "video.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", muette, "-i", os.path.join(TRAVAIL, "audio.mp3"), "-map", "0:v", "-map", "1:a",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", video], check=True)
+    for f in ("script.json", "plan.json", "meta.json"):
+        shutil.copy(os.path.join(TRAVAIL, f), sortie)
+    open(os.path.join(sortie, "legende.txt"), "w", encoding="utf-8").write(meta["legende"])
+    print(meta["legende"])
+    telegram(video, f"🎬 {meta['nom_format']} : {meta['titre']}\n🎙️ {meta['moteur']}\n\n{meta['legende']}")
+    if os.path.isdir(os.path.join(TRAVAIL, "sujets")):
+        shutil.copytree(os.path.join(TRAVAIL, "sujets"), DOSSIER_SUJETS, dirs_exist_ok=True)
+    if not meta["demo"] and meta.get("sujet"):
         with open(HISTO, "a", encoding="utf-8") as fh:
-            fh.write(f"{fmt}|{sujet}\n")
-    shutil.rmtree(dossier_pub, ignore_errors=True)
+            fh.write(f"{meta['format']}|{meta['sujet']}\n")
     print(f"[ok] {video}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("etape", nargs="?", default="tout", choices=["tout", "preparer", "rendre", "assembler"],
+                    help="tout (par défaut, en local) | preparer | rendre | assembler (GitHub, en parallèle)")
+    ap.add_argument("--demo", help="script JSON déjà écrit (saute Claude)")
+    ap.add_argument("--format", help="metier-ia | salaire | arrete | epargne | absurde (sinon rotation automatique)")
+    ap.add_argument("--sujet", "--metier", dest="sujet", help="forcer un sujet")
+    ap.add_argument("--part", type=int, default=0, help="numéro du morceau à rendre (0, 1, 2…)")
+    ap.add_argument("--sur", type=int, default=1, help="nombre total de morceaux")
+    args = ap.parse_args()
+    if args.etape in ("tout", "preparer"):
+        preparer(args)
+    if args.etape == "rendre":
+        rendre(args.part, args.sur)
+    if args.etape == "tout":
+        shutil.rmtree(os.path.join(TRAVAIL, "morceaux"), ignore_errors=True)
+        for i in range(args.sur):
+            rendre(i, args.sur)
+    if args.etape in ("tout", "assembler"):
+        assembler()
 
 
 if __name__ == "__main__":

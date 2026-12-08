@@ -1,4 +1,27 @@
-# « Ta vie si… » : vidéos automatiques (dossier `metier-ia`)
+# « Ta vie si… » : vidéos automatiques en 3D (dossier `metier-ia`)
+
+## Nouveauté : rendu en vraie 3D
+Les vidéos sont maintenant rendues en **vraie 3D** (three.js) : décors, personnages, animaux, objets, lumières et ombres.
+- **3 styles au choix** avec la variable `STYLE_3D` : `cel` (défaut, 3D avec contours BD), `jouet` (figurines 3D douces),
+  `diorama` (pièce vue d'en haut comme une maquette, sur fond dégradé).
+- **26 décors 3D**, personnages 3D avec 18 actions, 6 humeurs, 8 tenues, 10 coiffures et accessoires, animaux 3D
+  (chat, chien, pigeon), robot IA, 40 objets 3D (tenus en main, posés, en pluie, en orbite, jetés), émotions 3D au-dessus de la tête.
+- L'habillage ne change pas : compteur, cartes de chiffres, succès débloqués, sous-titres, bruitages, musique.
+- L'ancien rendu 2D reste disponible en secours avec la variable `RENDU` = `2d`.
+
+## Comment GitHub fabrique une vidéo (3 étapes)
+1. **preparer** : Claude écrit et vérifie le script, ElevenLabs fait la voix, le programme mixe le son et prépare le plan d'animation.
+2. **rendre** : la vidéo est découpée en **4 morceaux rendus en même temps** sur 4 machines (la 3D sans carte graphique est lente :
+   environ 10 à 15 minutes par morceau).
+3. **assembler** : les morceaux sont recollés, le son est ajouté, la vidéo part sur Telegram et l'historique est mis à jour.
+Compte environ 20 à 25 minutes entre le lancement et la réception sur Telegram.
+
+**Dépôt public conseillé** : sur un dépôt public, les minutes GitHub sont gratuites et illimitées. Sur un dépôt privé, la 3D
+consomme environ 55 minutes par vidéo (forfait gratuit : 2 000 minutes par mois). Tes clés restent cachées dans les secrets.
+Les fichiers intermédiaires sont effacés au bout d'un jour ; la vidéo finale n'est envoyée que sur Telegram.
+
+---
+
 
 4 formats qui tournent automatiquement, une vidéo après l'autre :
 | Format | Code | Exemple | Compteur |
@@ -75,6 +98,8 @@ séparés par des virgules. Chaque test consomme environ 2 000 crédits ElevenLa
 La légende de chaque vidéo sur Telegram indique aussi la voix réellement utilisée (🎙️).
 
 ## Réglages (variables facultatives)
+- `STYLE_3D` : `cel` (défaut), `jouet` ou `diorama`.
+- `RENDU` : `3d` (défaut) ou `2d` (ancien rendu, plus rapide, en un seul morceau).
 - `REGLAGE_VOIX` : `expressif` (défaut, intonation vivante), `naturel` ou `stable` (plus posé, plus monotone).
 - `VOIX_ELEVENLABS` : l'ID de la voix.
 - `MODELE_VOIX` : `eleven_multilingual_v2` par défaut. `eleven_turbo_v2_5` est moins cher et plus rapide.
@@ -90,7 +115,8 @@ La légende de chaque vidéo sur Telegram indique aussi la voix réellement util
 ## Fichiers utiles
 - `data/sujets/` : les listes de sujets, un fichier par format.
 - `data/historique.txt` : les métiers déjà publiés, mis à jour automatiquement.
-- `data/demo*.json` : un script d'exemple par format. Pour tester sans Claude : `python pipeline/main.py --demo data/demo_epargne.json`.
+- `data/demo*.json` : un script d'exemple par format. Pour tester sans Claude : `python pipeline/main.py --demo data/demo_absurde.json`.
+- `src/3d/` : le moteur 3D (personnages, animaux, objets, décors, caméras). `src/` : l'habillage commun et l'ancien moteur 2D.
 - `src/` : le moteur d'animation (décors, personnages, robot, cartes, sous-titres).
 - `pipeline/` : script Claude, vérification, voix, sons, plan d'animation, envoi Telegram.
 
@@ -109,7 +135,7 @@ La légende de chaque vidéo sur Telegram indique aussi la voix réellement util
 - **Objets vivants** : n'importe quel objet peut avoir des yeux et une bouche (le frigo qui juge, le réveil qui démissionne).
 - **Profondeur 3D** : le décor est au fond (avec une légère brume), les personnages au milieu, et des éléments flous au premier plan.
   La caméra tourne et avance dans cet espace, donc chaque plan bouge à sa propre vitesse.
-- Rendu un peu plus long qu'avant à cause de la 3D (≈ 10 min par vidéo sur GitHub au lieu de 5) : le délai maximal passe à 60 min.
+
 
 ## Conseil TikTok
 Active l'étiquette « contenu généré par IA » à la publication, comme sur la vidéo de référence.

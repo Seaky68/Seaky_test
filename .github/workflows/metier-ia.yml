@@ -24,10 +24,86 @@ on:
 permissions:
   contents: write
 
+env:
+  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+  TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+  TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+  VOIX_ELEVENLABS: ${{ vars.VOIX_ELEVENLABS }}
+  MODELE_VOIX: ${{ vars.MODELE_VOIX }}
+  MODELE_CLAUDE: ${{ vars.MODELE_CLAUDE }}
+  MUSIQUE: ${{ vars.MUSIQUE }}
+  REGLAGE_VOIX: ${{ vars.REGLAGE_VOIX }}
+  VITESSE_VOIX: ${{ vars.VITESSE_VOIX }}
+  VOLUME_MUSIQUE: ${{ vars.VOLUME_MUSIQUE }}
+  VOIX_A_TESTER: ${{ vars.VOIX_A_TESTER }}
+  ROTATION: ${{ vars.ROTATION }}
+  STYLE_3D: ${{ vars.STYLE_3D }}
+  RENDU: ${{ vars.RENDU }}
+
 jobs:
-  video:
+  # 1. Script, voix, sons et plan d'animation
+  preparer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: metier-ia
+    outputs:
+      morceaux: ${{ steps.decoupe.outputs.morceaux }}
+      video: ${{ steps.decoupe.outputs.video }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer
+        run: |
+          pip install requests numpy edge-tts
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Vider les variables non renseignées
+        run: |
+          for v in VOIX_ELEVENLABS MODELE_VOIX MODELE_CLAUDE MUSIQUE REGLAGE_VOIX VITESSE_VOIX VOLUME_MUSIQUE VOIX_A_TESTER ROTATION STYLE_3D RENDU; do
+            if [ -z "${!v}" ]; then echo "$v ne sera pas utilisée"; fi
+          done
+      - name: Test de voix
+        if: github.event.inputs.mode == 'test-voix'
+        run: |
+          for v in VOIX_ELEVENLABS MODELE_VOIX REGLAGE_VOIX VITESSE_VOIX VOIX_A_TESTER; do if [ -z "${!v}" ]; then unset $v; fi; done
+          python pipeline/test_voix.py
+      - name: Écrire le script, la voix et le plan
+        if: github.event.inputs.mode != 'test-voix'
+        run: |
+          for v in VOIX_ELEVENLABS MODELE_VOIX MODELE_CLAUDE MUSIQUE REGLAGE_VOIX VITESSE_VOIX VOLUME_MUSIQUE ROTATION STYLE_3D; do if [ -z "${!v}" ]; then unset $v; fi; done
+          ARGS=""
+          if [ -n "${{ github.event.inputs.format }}" ] && [ "${{ github.event.inputs.format }}" != "auto" ]; then ARGS="$ARGS --format ${{ github.event.inputs.format }}"; fi
+          if [ -n "${{ github.event.inputs.sujet }}" ]; then
+            python pipeline/main.py preparer $ARGS --sujet "${{ github.event.inputs.sujet }}"
+          else
+            python pipeline/main.py preparer $ARGS
+          fi
+      - name: Découper le rendu
+        id: decoupe
+        run: |
+          if [ "${{ github.event.inputs.mode }}" = "test-voix" ]; then echo "video=non" >> $GITHUB_OUTPUT; echo "morceaux=[0]" >> $GITHUB_OUTPUT; exit 0; fi
+          echo "video=oui" >> $GITHUB_OUTPUT
+          if [ "$RENDU" = "2d" ]; then echo "morceaux=[0]" >> $GITHUB_OUTPUT; else echo "morceaux=[0,1,2,3]" >> $GITHUB_OUTPUT; fi
+      - uses: actions/upload-artifact@v4
+        if: steps.decoupe.outputs.video == 'oui'
+        with:
+          name: travail
+          path: metier-ia/travail/
+          retention-days: 1
+
+  # 2. Rendu 3D découpé en 4 morceaux calculés en même temps
+  rendre:
+    needs: preparer
+    if: needs.preparer.outputs.video == 'oui'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      matrix:
+        part: ${{ fromJSON(needs.preparer.outputs.morceaux) }}
     defaults:
       run:
         working-directory: metier-ia
@@ -41,51 +117,52 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: travail
+          path: metier-ia/travail/
+      - name: Installer
+        run: npm ci --no-audit --no-fund
+      - name: Rendre le morceau
+        run: |
+          if [ -z "$RENDU" ]; then unset RENDU; fi
+          N=$(python -c "import json;print(len(json.loads('${{ needs.preparer.outputs.morceaux }}')))")
+          python pipeline/main.py rendre --part ${{ matrix.part }} --sur $N
+      - uses: actions/upload-artifact@v4
+        with:
+          name: morceau-${{ matrix.part }}
+          path: metier-ia/travail/morceaux/
+          retention-days: 1
+
+  # 3. Recoller, ajouter le son, envoyer sur Telegram
+  assembler:
+    needs: [preparer, rendre]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: metier-ia
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Installer
         run: |
-          npm ci --no-audit --no-fund
-          pip install requests numpy edge-tts
+          pip install requests
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - name: Fabriquer la vidéo
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          VOIX_ELEVENLABS: ${{ vars.VOIX_ELEVENLABS }}
-          MODELE_VOIX: ${{ vars.MODELE_VOIX }}
-          MODELE_CLAUDE: ${{ vars.MODELE_CLAUDE }}
-          MUSIQUE: ${{ vars.MUSIQUE }}
-          REGLAGE_VOIX: ${{ vars.REGLAGE_VOIX }}
-          VITESSE_VOIX: ${{ vars.VITESSE_VOIX }}
-          VOLUME_MUSIQUE: ${{ vars.VOLUME_MUSIQUE }}
-          VOIX_A_TESTER: ${{ vars.VOIX_A_TESTER }}
-          ROTATION: ${{ vars.ROTATION }}
-          FORMAT: ${{ github.event.inputs.format || 'auto' }}
-        run: |
-          for v in REGLAGE_VOIX VITESSE_VOIX VOLUME_MUSIQUE VOIX_A_TESTER ROTATION; do if [ -z "${!v}" ]; then unset $v; fi; done
-          if [ "${{ github.event.inputs.mode }}" = "test-voix" ]; then
-            python pipeline/test_voix.py
-            exit 0
-          fi
-          if [ -z "$VOIX_ELEVENLABS" ]; then unset VOIX_ELEVENLABS; fi
-          if [ -z "$MODELE_VOIX" ]; then unset MODELE_VOIX; fi
-          if [ -z "$MODELE_CLAUDE" ]; then unset MODELE_CLAUDE; fi
-          if [ -z "$MUSIQUE" ]; then unset MUSIQUE; fi
-          if [ -n "${{ github.event.inputs.sujet }}" ]; then
-            python pipeline/main.py --sujet "${{ github.event.inputs.sujet }}"
-          else
-            python pipeline/main.py
-          fi
-      - name: Garder la vidéo 7 jours
-        if: always()
-        uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: video-metier-ia
-          path: metier-ia/sortie/
-          retention-days: 7
+          name: travail
+          path: metier-ia/travail/
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: morceau-*
+          path: metier-ia/travail/morceaux/
+          merge-multiple: true
+      - name: Assembler et envoyer
+        run: python pipeline/main.py assembler
       - name: Enregistrer l'historique
-        if: success() && github.event.inputs.mode != 'test-voix'
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
